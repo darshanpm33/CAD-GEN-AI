@@ -17,7 +17,7 @@ from app.ui.components import (
 )
 from app.ui.state import (
     clear_pending_revision,
-    get_exports_root,
+    get_revision_export_dir,
     get_storage,
     is_gemini_configured,
     sync_param_widgets,
@@ -179,7 +179,7 @@ def render_page() -> None:
                         pending_rev.confirmed = True
                         storage = get_storage()
                         updated_proj = storage.add_confirmed_revision(proj.project_id, pending_rev)
-                        out_dir = get_exports_root() / f"{updated_proj.project_id}_rev{pending_rev.revision_number:02d}"
+                        out_dir = get_revision_export_dir(updated_proj.project_id, pending_rev.revision_number)
                         drawing_res = generate_engineering_drawing(
                             wp=st.session_state["pending_wp"],
                             model=pending_model,

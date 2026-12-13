@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from typing import Any, Dict, List, Optional
 
 import streamlit as st
@@ -42,8 +43,15 @@ def render_page() -> None:
         kicker=f"{BRAND_NAME} • Command Center",
     )
 
-    storage = get_storage()
-    projects = storage.list_projects()
+    storage_err: Optional[str] = None
+    projects = []
+    try:
+        storage = get_storage()
+        projects = storage.list_projects()
+    except Exception as exc:
+        storage_err = f"Unable to load projects cleanly ({type(exc).__name__})."
+    if storage_err:
+        st.error(storage_err)
     total_saved_revs = sum(len(p.revisions) for p in projects)
     total_generated = max(total_saved_revs, int(st.session_state.get("session_generated_count", 0)))
 
@@ -178,9 +186,14 @@ def render_page() -> None:
                 st.caption("No revision activity recorded yet.")
             else:
                 for row in activity[:5]:
+                    safe_proj = html.escape(str(row["project"]))
+                    safe_rev = html.escape(str(row["rev"]))
+                    safe_tpl = html.escape(str(row["template"]))
+                    safe_ts = html.escape(str(row["timestamp"]))
+                    safe_instr = html.escape(str(row["instruction"])[:75])
                     st.markdown(
-                        f"**{row['project']}** — `{row['rev']}` ({row['template']})  \n"
-                        f"<span style='color:#64748B;font-size:0.82rem;'>{row['timestamp']} • {row['instruction'][:75]}</span>",
+                        f"**{safe_proj}** — `{safe_rev}` ({safe_tpl})  \n"
+                        f"<span style='color:#64748B;font-size:0.82rem;'>{safe_ts} • {safe_instr}</span>",
                         unsafe_allow_html=True,
                     )
 

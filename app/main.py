@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 import sys
 from pathlib import Path
 from typing import Callable, Dict, Optional
@@ -102,11 +103,13 @@ def _render_sidebar() -> str:
 
         auth_user = get_auth_user()
         if auth_user is not None:
+            safe_name = html.escape(auth_user.full_name)
+            safe_email = html.escape(auth_user.email)
             st.markdown(
                 f"""
                 <div class="sidebar-status-card" style="margin-bottom:10px; color:#F8FAFC !important;">
-                    <strong style="color:#FFFFFF !important;">{auth_user.full_name}</strong><br/>
-                    <span style="color:#CBD5E1 !important; font-size:0.74rem;">{auth_user.email}</span>
+                    <strong style="color:#FFFFFF !important;">{safe_name}</strong><br/>
+                    <span style="color:#CBD5E1 !important; font-size:0.74rem;">{safe_email}</span>
                 </div>
                 """,
                 unsafe_allow_html=True,
@@ -138,12 +141,15 @@ def _render_sidebar() -> str:
         proj: Optional[ProjectRecord] = st.session_state.get("active_project")
         rev: Optional[RevisionRecord] = st.session_state.get("active_revision")
         if proj and rev:
+            safe_proj = html.escape(proj.name)
+            safe_pid = html.escape(proj.project_id[:10])
+            safe_tpl = html.escape(rev.template.value)
             st.markdown(
                 f"""
                 <div class="sidebar-status-card" style="margin-top:10px; color:#F8FAFC !important;">
-                    <strong style="color:#FFFFFF !important;">Active Part:</strong> <span style="color:#F8FAFC !important;">{proj.name}</span><br/>
-                    <span style="color:#E2E8F0 !important;">ID: <code>{proj.project_id[:10]}</code> • Rev {rev.revision_number:02d}</span><br/>
-                    <span style="color:#E2E8F0 !important;">Template: <code>{rev.template.value}</code> • Units: <code>mm</code></span>
+                    <strong style="color:#FFFFFF !important;">Active Part:</strong> <span style="color:#F8FAFC !important;">{safe_proj}</span><br/>
+                    <span style="color:#E2E8F0 !important;">ID: <code>{safe_pid}</code> • Rev {rev.revision_number:02d}</span><br/>
+                    <span style="color:#E2E8F0 !important;">Template: <code>{safe_tpl}</code> • Units: <code>mm</code></span>
                 </div>
                 """,
                 unsafe_allow_html=True,

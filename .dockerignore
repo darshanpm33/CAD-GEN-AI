@@ -1,0 +1,22 @@
+# Never include local secrets, virtualenvs, DB files, logs, or caches in Docker builds
+.env
+.env.*
+!.env.example
+.venv/
+.git/
+.gitignore
+.pytest_cache/
+__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+data/
+exports/
+logs/
+screenshots/
+*.db
+*.db.*bak
+*.bak
+*.sqlite*
+.streamlit/secrets.toml

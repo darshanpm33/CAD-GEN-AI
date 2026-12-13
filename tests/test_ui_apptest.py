@@ -11,7 +11,10 @@ import core.storage as core_storage
 
 
 def test_streamlit_ui_end_to_end_pages(tmp_path: Path, monkeypatch):
-    # Isolate SQLite DB and exports to tmp_path so pytest never pollutes workspace data
+    # Isolate SQLite DB and exports to tmp_path and force local offline dev mode for isolated UI E2E test
+    monkeypatch.delenv("SUPABASE_URL", raising=False)
+    monkeypatch.delenv("SUPABASE_ANON_KEY", raising=False)
+    monkeypatch.setenv("CADGEN_ENV", "development")
     monkeypatch.setattr(core_storage, "DEFAULT_DB_PATH", tmp_path / "test_ui.db")
     monkeypatch.setattr(app_main, "EXPORTS_ROOT", tmp_path / "exports")
 

@@ -19,7 +19,10 @@ def is_production_mode() -> bool:
 
 
 def get_supabase_url() -> str:
-    return os.getenv("SUPABASE_URL", "").strip()
+    url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    if url.endswith("/rest/v1"):
+        url = url[: -len("/rest/v1")]
+    return url
 
 
 def get_supabase_anon_key() -> str:

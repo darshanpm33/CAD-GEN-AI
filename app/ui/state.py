@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import re
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Optional
@@ -47,6 +48,16 @@ def get_exports_root() -> Path:
     if app_main is not None and hasattr(app_main, "EXPORTS_ROOT"):
         return Path(getattr(app_main, "EXPORTS_ROOT"))
     return DEFAULT_EXPORTS_ROOT
+
+
+def get_revision_export_dir(project_id: str, revision_number: int) -> Path:
+    """Path-traversal-safe export subfolder inside exports root."""
+    root = get_exports_root().resolve()
+    safe_pid = re.sub(r"[^A-Za-z0-9_-]", "_", (project_id or "part")).strip("_") or "part"
+    target = (root / f"{safe_pid}_rev{revision_number:02d}").resolve()
+    if root not in target.parents and target != root:
+        raise ValueError("Resolved export directory escapes configured exports root.")
+    return target
 
 
 def get_auth_user() -> Optional[AuthUser]:

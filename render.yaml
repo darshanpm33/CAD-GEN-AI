@@ -1,0 +1,29 @@
+# Render Blueprint for CADGEN AI (Docker Web Service)
+# Note: Secrets marked `sync: false` must be entered directly in the Render Dashboard.
+services:
+  - type: web
+    name: cadgen-ai
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    branch: main
+    autoDeploy: true
+    # Standard plan (2 GB RAM) recommended for OpenCASCADE HLR + CadQuery + Trimesh workloads
+    plan: standard
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: CADGEN_ENV
+        value: production
+      - key: SUPABASE_STORAGE_BUCKET
+        value: cadgen-artifacts
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: CADGEN_LOG_LEVEL
+        value: INFO
+      - key: CADGEN_APP_URL
+        sync: false
+      - key: SUPABASE_URL
+        sync: false
+      - key: SUPABASE_ANON_KEY
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false

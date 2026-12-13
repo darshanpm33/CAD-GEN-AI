@@ -59,7 +59,11 @@ def render_page() -> None:
             key="myproj_sort",
         )
 
-    projects = storage.list_projects(search=search_q, part_type=part_filter, sort_by=sort_by)
+    try:
+        projects = storage.list_projects(search=search_q, part_type=part_filter, sort_by=sort_by)
+    except Exception as exc:
+        st.error(f"Could not fetch saved projects cleanly ({type(exc).__name__}). Please verify database connection.")
+        return
     if not projects:
         render_empty_state(
             "No Matching Projects Found",

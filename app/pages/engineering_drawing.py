@@ -14,7 +14,7 @@ from app.ui.components import (
     render_header,
     render_section_header,
 )
-from app.ui.state import ensure_workplane, get_exports_root
+from app.ui.state import ensure_workplane, get_revision_export_dir
 from core.drawing import generate_engineering_drawing
 from core.exporter import export_all_verified
 from core.rules import load_rules_config
@@ -46,7 +46,7 @@ def render_page() -> None:
         try:
             with st.spinner("Projecting 3D B-Rep solid to Front, Top, Right Side & Isometric views..."):
                 wp = ensure_workplane(rev)
-                out_dir = get_exports_root() / f"{proj.project_id}_rev{rev.revision_number:02d}"
+                out_dir = get_revision_export_dir(proj.project_id, rev.revision_number)
                 drawing = generate_engineering_drawing(
                     wp=wp,
                     model=model,
@@ -153,7 +153,7 @@ def render_page() -> None:
                 try:
                     with st.spinner("Auditing STEP, STL, DXF, PDF, PNG and building ZIP..."):
                         wp = ensure_workplane(rev)
-                        out_dir = get_exports_root() / f"{proj.project_id}_rev{rev.revision_number:02d}"
+                        out_dir = get_revision_export_dir(proj.project_id, rev.revision_number)
                         bundle, _ = export_all_verified(
                             wp=wp,
                             model=model,

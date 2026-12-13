@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html
 from pathlib import Path
 from typing import Optional
 
@@ -13,7 +14,7 @@ from app.ui.components import (
     render_header,
     render_section_header,
 )
-from app.ui.state import ensure_workplane, get_exports_root, get_storage
+from app.ui.state import ensure_workplane, get_revision_export_dir, get_storage
 from core.exporter import export_all_verified
 from core.rules import load_rules_config
 from core.schemas import CADModelResult, ExportBundle, ProjectRecord, RevisionRecord
@@ -54,7 +55,7 @@ def render_page() -> None:
             try:
                 with st.spinner("Exporting and running re-import validation checks across all 6 formats..."):
                     wp = ensure_workplane(rev)
-                    out_dir = get_exports_root() / f"{proj.project_id}_rev{rev.revision_number:02d}"
+                    out_dir = get_revision_export_dir(proj.project_id, rev.revision_number)
                     bundle, drawing_res = export_all_verified(
                         wp=wp,
                         model=model,
@@ -107,8 +108,9 @@ def render_page() -> None:
     with st.container(border=True):
         if bundle.all_verified and bundle.zip_path and Path(bundle.zip_path).exists():
             zip_name = Path(bundle.zip_path).name
+            safe_zip = html.escape(zip_name)
             z1, z2 = st.columns([1.6, 1])
-            z1.markdown(f"**{zip_name}** &nbsp; <span class='badge badge-green'>ALL 5 FORMATS VERIFIED</span>", unsafe_allow_html=True)
+            z1.markdown(f"**{safe_zip}** &nbsp; <span class='badge badge-green'>ALL 5 FORMATS VERIFIED</span>", unsafe_allow_html=True)
             z1.caption(f"Archive size: **{bundle.zip_size_bytes:,} bytes** — Includes verified STEP, STL, DXF, PDF, and PNG files.")
             with open(bundle.zip_path, "rb") as zf:
                 z2.download_button(

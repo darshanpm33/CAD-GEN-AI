@@ -19,7 +19,7 @@ from app.ui.components import (
 from app.ui.state import (
     ensure_workplane,
     get_active_material,
-    get_exports_root,
+    get_revision_export_dir,
     navigate_to,
 )
 from core.exporter import export_all_verified
@@ -102,7 +102,7 @@ def render_page() -> None:
                 try:
                     with st.spinner("Exporting and verifying STEP/STL/DXF/PDF..."):
                         wp = ensure_workplane(rev)
-                        out_dir = get_exports_root() / f"{proj.project_id}_rev{rev.revision_number:02d}"
+                        out_dir = get_revision_export_dir(proj.project_id, rev.revision_number)
                         bundle, drawing = export_all_verified(
                             wp=wp,
                             model=model,
