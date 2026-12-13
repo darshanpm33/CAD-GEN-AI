@@ -1,0 +1,14 @@
+[theme]
+base = "light"
+primaryColor = "#2563EB"
+backgroundColor = "#F5F7FB"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#172033"
+
+[client]
+showSidebarNavigation = false
+
+[server]
+address = "0.0.0.0"
+port = 8501
+headless = true

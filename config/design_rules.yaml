@@ -1,0 +1,68 @@
+# CADGEN AI Design Rule Configuration (all dimensions in mm)
+disclaimer: >-
+  ENGINEERING DISCLAIMER: Passing automated design-rule checks NEVER means a part is
+  manufacturing-ready. These heuristic checks cover basic geometric sanity and workshop
+  guidelines only. Always verify fits, tolerances, material grades, loads, GD&T, and
+  safety factors with a qualified engineer before fabrication.
+
+rules:
+  thin_wall:
+    min_thickness_red_mm: 1.0
+    min_thickness_yellow_mm: 2.0
+    min_remaining_shaft_wall_red_mm: 2.0
+    min_remaining_shaft_wall_yellow_mm: 3.5
+
+  hole_to_edge:
+    min_ratio_red: 1.2       # center-to-edge < 1.2 * D => RED (or edge clearance < 0.7 * D)
+    min_ratio_yellow: 1.5    # center-to-edge < 1.5 * D => YELLOW
+    min_spacing_ratio_red: 2.0  # hole-center-to-hole-center < 2.0 * D => RED
+
+  standard_drill_sizes:
+    tolerance_mm: 0.05
+    metric_mm:
+      - 1.0
+      - 1.5
+      - 2.0
+      - 2.5
+      - 3.0
+      - 3.2
+      - 3.3
+      - 3.5
+      - 4.0
+      - 4.2
+      - 4.5
+      - 5.0
+      - 5.5
+      - 6.0
+      - 6.5
+      - 6.8
+      - 7.0
+      - 7.5
+      - 8.0
+      - 8.5
+      - 9.0
+      - 9.5
+      - 10.0
+      - 10.2
+      - 10.5
+      - 11.0
+      - 11.5
+      - 12.0
+      - 12.5
+      - 13.0
+      - 14.0
+      - 15.0
+      - 16.0
+      - 18.0
+      - 20.0
+      - 22.0
+      - 24.0
+      - 25.0
+
+  keyway_proportion:
+    max_width_to_diameter_red: 0.45
+    max_width_to_diameter_yellow: 0.35
+    min_width_to_diameter_yellow: 0.12
+    max_depth_to_diameter_red: 0.30
+    max_depth_to_diameter_yellow: 0.22
+    max_length_to_shaft_yellow: 0.85

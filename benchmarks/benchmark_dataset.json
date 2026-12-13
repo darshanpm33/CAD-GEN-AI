@@ -1,0 +1,3279 @@
+{
+  "version": "1.0",
+  "count": 120,
+  "cases": [
+    {
+      "id": "CAD-001",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 100 mm length and 20 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 100.0,
+        "diameter": 20.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        20.0,
+        20.0
+      ],
+      "expected_volume_mm3": 31415.9265,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-002",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 150 mm length and 30 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 150.0,
+        "diameter": 30.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 106028.7521,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-003",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 80 mm length and 16 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 80.0,
+        "diameter": 16.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        80.0,
+        16.0,
+        16.0
+      ],
+      "expected_volume_mm3": 16084.9544,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-004",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 200 mm length and 40 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 200.0,
+        "diameter": 40.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        40.0,
+        40.0
+      ],
+      "expected_volume_mm3": 251327.4123,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-005",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 120 mm length and 25 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 120.0,
+        "diameter": 25.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        25.0,
+        25.0
+      ],
+      "expected_volume_mm3": 58904.8623,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-006",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 60 mm length and 12 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 60.0,
+        "diameter": 12.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        60.0,
+        12.0,
+        12.0
+      ],
+      "expected_volume_mm3": 6785.8401,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-007",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 250 mm length and 50 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 250.0,
+        "diameter": 50.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        250.0,
+        50.0,
+        50.0
+      ],
+      "expected_volume_mm3": 490873.8521,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-008",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 95 mm length and 18 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 95.0,
+        "diameter": 18.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        95.0,
+        18.0,
+        18.0
+      ],
+      "expected_volume_mm3": 24174.5555,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-009",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 180 mm length and 35 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 180.0,
+        "diameter": 35.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        180.0,
+        35.0,
+        35.0
+      ],
+      "expected_volume_mm3": 173180.295,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-010",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 140 mm length and 28 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 140.0,
+        "diameter": 28.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        28.0,
+        28.0
+      ],
+      "expected_volume_mm3": 86205.3024,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-011",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Cylindrical shaft with 100 mm length, 20 mm diameter, 5 mm wide keyway, 3 mm deep, 40 mm long, 15 mm from shaft end",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 100.0,
+        "diameter": 20.0,
+        "has_keyway": true,
+        "keyway_width": 5.0,
+        "keyway_depth": 3.0,
+        "keyway_length": 40.0,
+        "keyway_offset": 15.0,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        20.0,
+        20.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-012",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Cylindrical shaft with 140 mm length, 28 mm diameter, 8 mm wide keyway, 4 mm deep, 50 mm long, 20 mm from shaft end",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 140.0,
+        "diameter": 28.0,
+        "has_keyway": true,
+        "keyway_width": 8.0,
+        "keyway_depth": 4.0,
+        "keyway_length": 50.0,
+        "keyway_offset": 20.0,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        28.0,
+        28.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-013",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Cylindrical shaft with 160 mm length, 32 mm diameter, 10 mm wide keyway, 5 mm deep, 60 mm long, 25 mm from shaft end",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 160.0,
+        "diameter": 32.0,
+        "has_keyway": true,
+        "keyway_width": 10.0,
+        "keyway_depth": 5.0,
+        "keyway_length": 60.0,
+        "keyway_offset": 25.0,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        160.0,
+        32.0,
+        32.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-014",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Cylindrical shaft 15 cm long and 3 cm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 150.0,
+        "diameter": 30.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 106028.7521,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-015",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Cylindrical shaft 4 inches length and 1 inch diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 101.6,
+        "diameter": 25.4,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        101.6,
+        25.4,
+        25.4
+      ],
+      "expected_volume_mm3": 51481.4799,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-016",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Cylindrical shaft 0.2 m long and 40 mm diameter",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 200.0,
+        "diameter": 40.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        40.0,
+        40.0
+      ],
+      "expected_volume_mm3": 251327.4123,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-017",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Cylindrical shaft 110 mm length with radius 15 mm",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 110.0,
+        "diameter": 30.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 77754.4182,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-018",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft with 100 mm length, 20 mm diameter and a 5 mm keyway",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 100.0,
+        "diameter": 20.0,
+        "has_keyway": true,
+        "keyway_width": 5.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "keyway_depth",
+        "keyway_length",
+        "keyway_offset"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-019",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Create a cylindrical shaft 120 mm long with a 6 mm wide keyway, 3.5 mm deep",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "length": 120.0,
+        "has_keyway": true,
+        "keyway_width": 6.0,
+        "keyway_depth": 3.5
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "diameter",
+        "keyway_length",
+        "keyway_offset"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-020",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Cylindrical shaft diameter 25 mm",
+      "expected_template": "shaft",
+      "expected_parameters": {
+        "diameter": 25.0,
+        "has_keyway": false
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "length"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-021",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 60 mm diameter 20 mm, stage 2 length 40 mm diameter 30 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 60.0,
+        "diameter_1": 20.0,
+        "length_2": 40.0,
+        "diameter_2": 30.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 47123.8898,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-022",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 50 mm diameter 18 mm, stage 2 length 70 mm diameter 28 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 50.0,
+        "diameter_1": 18.0,
+        "length_2": 70.0,
+        "diameter_2": 28.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        28.0,
+        28.0
+      ],
+      "expected_volume_mm3": 55826.1015,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-023",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 80 mm diameter 25 mm, stage 2 length 60 mm diameter 40 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 80.0,
+        "diameter_1": 25.0,
+        "length_2": 60.0,
+        "diameter_2": 40.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        40.0,
+        40.0
+      ],
+      "expected_volume_mm3": 114668.1319,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-024",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 45 mm diameter 15 mm, stage 2 length 55 mm diameter 22 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 45.0,
+        "diameter_1": 15.0,
+        "length_2": 55.0,
+        "diameter_2": 22.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        22.0,
+        22.0
+      ],
+      "expected_volume_mm3": 28859.4555,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-025",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 100 mm diameter 30 mm, stage 2 length 80 mm diameter 45 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 100.0,
+        "diameter_1": 30.0,
+        "length_2": 80.0,
+        "diameter_2": 45.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        180.0,
+        45.0,
+        45.0
+      ],
+      "expected_volume_mm3": 197920.3372,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-026",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 70 mm diameter 20 mm, stage 2 length 50 mm diameter 32 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 70.0,
+        "diameter_1": 20.0,
+        "length_2": 50.0,
+        "diameter_2": 32.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        32.0,
+        32.0
+      ],
+      "expected_volume_mm3": 62203.5345,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-027",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 90 mm diameter 24 mm, stage 2 length 60 mm diameter 36 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 90.0,
+        "diameter_1": 24.0,
+        "length_2": 60.0,
+        "diameter_2": 36.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        36.0,
+        36.0
+      ],
+      "expected_volume_mm3": 101787.602,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-028",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 40 mm diameter 14 mm, stage 2 length 60 mm diameter 20 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 40.0,
+        "diameter_1": 14.0,
+        "length_2": 60.0,
+        "diameter_2": 20.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        20.0,
+        20.0
+      ],
+      "expected_volume_mm3": 25007.0775,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-029",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 120 mm diameter 35 mm, stage 2 length 80 mm diameter 50 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 120.0,
+        "diameter_1": 35.0,
+        "length_2": 80.0,
+        "diameter_2": 50.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        50.0,
+        50.0
+      ],
+      "expected_volume_mm3": 272533.1627,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-030",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 55 mm diameter 16 mm, stage 2 length 45 mm diameter 24 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 55.0,
+        "diameter_1": 16.0,
+        "length_2": 45.0,
+        "diameter_2": 24.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        24.0,
+        24.0
+      ],
+      "expected_volume_mm3": 31415.9265,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-031",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 75 mm diameter 22 mm, stage 2 length 65 mm diameter 34 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 75.0,
+        "diameter_1": 22.0,
+        "length_2": 65.0,
+        "diameter_2": 34.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        34.0,
+        34.0
+      ],
+      "expected_volume_mm3": 87524.7713,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-032",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 85 mm diameter 28 mm, stage 2 length 55 mm diameter 38 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 85.0,
+        "diameter_1": 28.0,
+        "length_2": 55.0,
+        "diameter_2": 38.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        38.0,
+        38.0
+      ],
+      "expected_volume_mm3": 114715.2557,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-033",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 60 mm diameter 22 mm, stage 2 length 90 mm diameter 32 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 60.0,
+        "diameter_1": 22.0,
+        "length_2": 90.0,
+        "diameter_2": 32.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        32.0,
+        32.0
+      ],
+      "expected_volume_mm3": 95190.2574,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-034",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 50 mm diameter 20 mm, stage 2 length 50 mm diameter 30 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 50.0,
+        "diameter_1": 20.0,
+        "length_2": 50.0,
+        "diameter_2": 30.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 51050.8806,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-035",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 65 mm diameter 19 mm, stage 2 length 45 mm diameter 29 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 65.0,
+        "diameter_1": 19.0,
+        "length_2": 45.0,
+        "diameter_2": 29.0,
+        "has_keyway": false,
+        "chamfer": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        29.0,
+        29.0
+      ],
+      "expected_volume_mm3": 48152.7614,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-036",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Stepped shaft stage 1 length 6 cm diameter 2 cm, stage 2 length 4 cm diameter 3 cm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 60.0,
+        "diameter_1": 20.0,
+        "length_2": 40.0,
+        "diameter_2": 30.0,
+        "has_keyway": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        30.0,
+        30.0
+      ],
+      "expected_volume_mm3": 47123.8898,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-037",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Stepped shaft stage 1 length 2 inches diameter 1 inch, stage 2 length 2 inches diameter 1.5 inches",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 50.8,
+        "diameter_1": 25.4,
+        "length_2": 50.8,
+        "diameter_2": 38.1,
+        "has_keyway": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        101.6,
+        38.1,
+        38.1
+      ],
+      "expected_volume_mm3": 83657.4048,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-038",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 60 mm diameter 20 mm and stage 2 length 40 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 60.0,
+        "diameter_1": 20.0,
+        "length_2": 40.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "diameter_2"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-039",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Stepped shaft with stage 1 length 50 mm and stage 2 diameter 30 mm",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 50.0,
+        "diameter_2": 30.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "diameter_1",
+        "length_2"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-040",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Two-stage shaft stage 1 length 60 mm diameter 20 mm stage 2 length 40 mm diameter 30 mm with 5 mm keyway",
+      "expected_template": "stepped_shaft",
+      "expected_parameters": {
+        "length_1": 60.0,
+        "diameter_1": 20.0,
+        "length_2": 40.0,
+        "diameter_2": 30.0,
+        "has_keyway": true,
+        "keyway_width": 5.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "keyway_depth",
+        "keyway_length",
+        "keyway_offset"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-041",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 120 mm, width 60 mm, thickness 8 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        60.0,
+        8.0
+      ],
+      "expected_volume_mm3": 57600.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-042",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 100 mm, width 50 mm, thickness 6 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 100.0,
+        "width": 50.0,
+        "thickness": 6.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        50.0,
+        6.0
+      ],
+      "expected_volume_mm3": 30000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-043",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 150 mm, width 100 mm, thickness 10 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 150.0,
+        "width": 100.0,
+        "thickness": 10.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        100.0,
+        10.0
+      ],
+      "expected_volume_mm3": 150000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-044",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 200 mm, width 120 mm, thickness 12 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 200.0,
+        "width": 120.0,
+        "thickness": 12.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        120.0,
+        12.0
+      ],
+      "expected_volume_mm3": 288000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-045",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 80 mm, width 40 mm, thickness 5 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 80.0,
+        "width": 40.0,
+        "thickness": 5.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        80.0,
+        40.0,
+        5.0
+      ],
+      "expected_volume_mm3": 16000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-046",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 140 mm, width 90 mm, thickness 8 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 8.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        8.0
+      ],
+      "expected_volume_mm3": 100800.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-047",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 180 mm, width 100 mm, thickness 15 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 180.0,
+        "width": 100.0,
+        "thickness": 15.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        180.0,
+        100.0,
+        15.0
+      ],
+      "expected_volume_mm3": 270000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-048",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 90 mm, width 70 mm, thickness 6 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 90.0,
+        "width": 70.0,
+        "thickness": 6.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        90.0,
+        70.0,
+        6.0
+      ],
+      "expected_volume_mm3": 37800.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-049",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 160 mm, width 80 mm, thickness 10 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 160.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        160.0,
+        80.0,
+        10.0
+      ],
+      "expected_volume_mm3": 128000.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-050",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 110 mm, width 55 mm, thickness 8 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 110.0,
+        "width": 55.0,
+        "thickness": 8.0,
+        "corner_fillet": 0.0,
+        "chamfer": 0.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        55.0,
+        8.0
+      ],
+      "expected_volume_mm3": 48400.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-051",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate 120x60x8 mm with corner fillet radius 5 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "corner_fillet": 5.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        60.0,
+        8.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-052",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate 140x80x10 mm with corner fillet radius 8 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "corner_fillet": 8.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        80.0,
+        10.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-053",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate 100x60x6 mm with corner fillet radius 4 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 100.0,
+        "width": 60.0,
+        "thickness": 6.0,
+        "corner_fillet": 4.0,
+        "has_slot": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        60.0,
+        6.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-054",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 120 mm width 60 mm thickness 8 mm with centered slot length 40 mm width 10 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "has_slot": true,
+        "slot_length": 40.0,
+        "slot_width": 10.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        60.0,
+        8.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-055",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 150 mm width 80 mm thickness 10 mm with centered slot length 50 mm width 12 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 150.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "has_slot": true,
+        "slot_length": 50.0,
+        "slot_width": 12.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        80.0,
+        10.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-056",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Rectangular plate 12 cm length, 6 cm width, 0.8 cm thickness",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "corner_fillet": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        60.0,
+        8.0
+      ],
+      "expected_volume_mm3": 57600.0,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-057",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Rectangular plate 4\" x 2\" x 0.25\"",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 101.6,
+        "width": 50.8,
+        "thickness": 6.35,
+        "corner_fillet": 0.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        101.6,
+        50.8,
+        6.35
+      ],
+      "expected_volume_mm3": 32774.128,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-058",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate length 120 mm, width 60 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "thickness"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-059",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Rectangular plate 120x60x8 mm with a centered slot",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "has_slot": true
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "slot_length",
+        "slot_width"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-060",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Flat bar length 150 mm",
+      "expected_template": "rectangular_plate",
+      "expected_parameters": {
+        "length": 150.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "width",
+        "thickness"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-061",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 140 mm length, 90 mm width, 10 mm thickness, 4 holes of 8.5 mm diameter, X offset 15 mm, Y offset 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.5,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": 123730.1993,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-062",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 120 mm length, 80 mm width, 10 mm thickness, 4 holes of 6.6 mm diameter, X offset 12 mm, Y offset 12 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "hole_diameter": 6.6,
+        "hole_edge_offset_x": 12.0,
+        "hole_edge_offset_y": 12.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        80.0,
+        10.0
+      ],
+      "expected_volume_mm3": 94631.5222,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-063",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 160 mm length, 100 mm width, 12 mm thickness, 4 holes of 10.5 mm diameter, X offset 20 mm, Y offset 18 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 160.0,
+        "width": 100.0,
+        "thickness": 12.0,
+        "hole_diameter": 10.5,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 18.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        160.0,
+        100.0,
+        12.0
+      ],
+      "expected_volume_mm3": 187843.6729,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-064",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 100 mm length, 60 mm width, 8 mm thickness, 2 holes of 6.0 mm diameter, X offset 15 mm, Y offset 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 100.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "hole_diameter": 6.0,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 2
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        60.0,
+        8.0
+      ],
+      "expected_volume_mm3": 47547.6107,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-065",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 180 mm length, 120 mm width, 12 mm thickness, 4 holes of 11.0 mm diameter, X offset 20 mm, Y offset 20 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 180.0,
+        "width": 120.0,
+        "thickness": 12.0,
+        "hole_diameter": 11.0,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 20.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        180.0,
+        120.0,
+        12.0
+      ],
+      "expected_volume_mm3": 254638.4075,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-066",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 150 mm length, 80 mm width, 10 mm thickness, 4 holes of 9.0 mm diameter, X offset 15 mm, Y offset 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 150.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "hole_diameter": 9.0,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        80.0,
+        10.0
+      ],
+      "expected_volume_mm3": 117455.31,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-067",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 130 mm length, 70 mm width, 8 mm thickness, 4 holes of 6.5 mm diameter, X offset 15 mm, Y offset 12 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 130.0,
+        "width": 70.0,
+        "thickness": 8.0,
+        "hole_diameter": 6.5,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 12.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        130.0,
+        70.0,
+        8.0
+      ],
+      "expected_volume_mm3": 71738.1417,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-068",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 200 mm length, 100 mm width, 14 mm thickness, 2 holes of 12.0 mm diameter, X offset 25 mm, Y offset 25 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 200.0,
+        "width": 100.0,
+        "thickness": 14.0,
+        "hole_diameter": 12.0,
+        "hole_edge_offset_x": 25.0,
+        "hole_edge_offset_y": 25.0,
+        "hole_count": 2
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        100.0,
+        14.0
+      ],
+      "expected_volume_mm3": 276833.2746,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-069",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 110 mm length, 90 mm width, 10 mm thickness, 4 holes of 8.0 mm diameter, X offset 16 mm, Y offset 16 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 110.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.0,
+        "hole_edge_offset_x": 16.0,
+        "hole_edge_offset_y": 16.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": 96989.3807,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-070",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 170 mm length, 110 mm width, 12 mm thickness, 4 holes of 10.0 mm diameter, X offset 20 mm, Y offset 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 170.0,
+        "width": 110.0,
+        "thickness": 12.0,
+        "hole_diameter": 10.0,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        170.0,
+        110.0,
+        12.0
+      ],
+      "expected_volume_mm3": 220630.0888,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-071",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 140 mm by 90 mm, thickness 10 mm, 4 mounting holes of 8.5 mm diameter, edge margin 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.5,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": 123730.1993,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-072",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 160x100x10 mm with 4 holes of 8 mm diameter, hole spacing 120 by 60 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 160.0,
+        "width": 100.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.0,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 20.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        160.0,
+        100.0,
+        10.0
+      ],
+      "expected_volume_mm3": 157989.3807,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-073",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 120x80x12 mm, 4 blind holes of 8 mm diameter, hole depth 6 mm, edge offset 15 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 80.0,
+        "thickness": 12.0,
+        "hole_diameter": 8.0,
+        "hole_depth": 6.0,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        80.0,
+        12.0
+      ],
+      "expected_volume_mm3": 113993.6284,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-074",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 140x90x10 mm with 4 symmetric 8.5 mm holes 15 mm from edges and corner fillet 5 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.5,
+        "hole_edge_offset_x": 15.0,
+        "hole_edge_offset_y": 15.0,
+        "hole_count": 4,
+        "corner_fillet": 5.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-075",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Mounting plate 14 cm length, 9 cm width, 1 cm thickness, 4 holes 1 cm diameter, edge offset 2 cm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 10.0,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 20.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": 122858.4073,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-076",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Mounting plate 5 inches length, 3 inches width, 0.5 inch thickness, 4 holes of 0.25 inch diameter, edge offset 0.5 inch",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 127.0,
+        "width": 76.2,
+        "thickness": 12.7,
+        "hole_diameter": 6.35,
+        "hole_edge_offset_x": 12.7,
+        "hole_edge_offset_y": 12.7,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        127.0,
+        76.2,
+        12.7
+      ],
+      "expected_volume_mm3": 121294.1838,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-077",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 140x90x10 mm with 2 centered mounting holes of 10 mm diameter, edge offset 20 mm, Y offset 45 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_diameter": 10.0,
+        "hole_edge_offset_x": 20.0,
+        "hole_edge_offset_y": 45.0,
+        "hole_count": 2
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        90.0,
+        10.0
+      ],
+      "expected_volume_mm3": 124429.2037,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-078",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 140 mm length, 90 mm width, 10 mm thickness, 4 holes",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 140.0,
+        "width": 90.0,
+        "thickness": 10.0,
+        "hole_count": 4
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "hole_diameter",
+        "hole_edge_offset_x",
+        "hole_edge_offset_y"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-079",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Mounting plate 120x80x10 mm with four 8 mm holes",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 120.0,
+        "width": 80.0,
+        "thickness": 10.0,
+        "hole_diameter": 8.0,
+        "hole_count": 4
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "hole_edge_offset_x",
+        "hole_edge_offset_y"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-080",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Bolt plate length 100 mm, width 80 mm",
+      "expected_template": "mounting_plate",
+      "expected_parameters": {
+        "length": 100.0,
+        "width": 80.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "thickness",
+        "hole_diameter",
+        "hole_edge_offset_x",
+        "hole_edge_offset_y"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-081",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 110 mm, center bore 32 mm, thickness 12 mm, bolt circle diameter 80 mm, 6 holes of 8.5 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 110.0,
+        "bore_diameter": 32.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 80.0,
+        "hole_diameter": 8.5,
+        "hole_count": 6
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        110.0,
+        12.0
+      ],
+      "expected_volume_mm3": 100303.1994,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-082",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 100 mm, center bore 30 mm, thickness 10 mm, bolt circle diameter 70 mm, 4 holes of 8.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 100.0,
+        "bore_diameter": 30.0,
+        "thickness": 10.0,
+        "bolt_circle_diameter": 70.0,
+        "hole_diameter": 8.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        100.0,
+        10.0
+      ],
+      "expected_volume_mm3": 69460.6136,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-083",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 140 mm, center bore 40 mm, thickness 14 mm, bolt circle diameter 100 mm, 8 holes of 10.5 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 140.0,
+        "bore_diameter": 40.0,
+        "thickness": 14.0,
+        "bolt_circle_diameter": 100.0,
+        "hole_diameter": 10.5,
+        "hole_count": 8
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        140.0,
+        140.0,
+        14.0
+      ],
+      "expected_volume_mm3": 188222.2407,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-084",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 160 mm, center bore 50 mm, thickness 16 mm, bolt circle diameter 120 mm, 6 holes of 11.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 160.0,
+        "bore_diameter": 50.0,
+        "thickness": 16.0,
+        "bolt_circle_diameter": 120.0,
+        "hole_diameter": 11.0,
+        "hole_count": 6
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        160.0,
+        160.0,
+        16.0
+      ],
+      "expected_volume_mm3": 281159.9761,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-085",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 90 mm, center bore 25 mm, thickness 8 mm, bolt circle diameter 64 mm, 4 holes of 6.5 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 90.0,
+        "bore_diameter": 25.0,
+        "thickness": 8.0,
+        "bolt_circle_diameter": 64.0,
+        "hole_diameter": 6.5,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        90.0,
+        90.0,
+        8.0
+      ],
+      "expected_volume_mm3": 45904.9519,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-086",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 120 mm, center bore 35 mm, thickness 12 mm, bolt circle diameter 85 mm, 6 holes of 9.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 120.0,
+        "bore_diameter": 35.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 85.0,
+        "hole_diameter": 9.0,
+        "hole_count": 6
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        120.0,
+        12.0
+      ],
+      "expected_volume_mm3": 119591.0075,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-087",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 180 mm, center bore 60 mm, thickness 18 mm, bolt circle diameter 130 mm, 8 holes of 13.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 180.0,
+        "bore_diameter": 60.0,
+        "thickness": 18.0,
+        "bolt_circle_diameter": 130.0,
+        "hole_diameter": 13.0,
+        "hole_count": 8
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        180.0,
+        180.0,
+        18.0
+      ],
+      "expected_volume_mm3": 388036.9582,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-088",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 130 mm, center bore 38 mm, thickness 12 mm, bolt circle diameter 92 mm, 4 holes of 8.5 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 130.0,
+        "bore_diameter": 38.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 92.0,
+        "hole_diameter": 8.5,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        130.0,
+        130.0,
+        12.0
+      ],
+      "expected_volume_mm3": 142945.6073,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-089",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 150 mm, center bore 45 mm, thickness 15 mm, bolt circle diameter 108 mm, 6 holes of 10.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 150.0,
+        "bore_diameter": 45.0,
+        "thickness": 15.0,
+        "bolt_circle_diameter": 108.0,
+        "hole_diameter": 10.0,
+        "hole_count": 6
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        150.0,
+        150.0,
+        15.0
+      ],
+      "expected_volume_mm3": 234146.8275,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-090",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 200 mm, center bore 80 mm, thickness 20 mm, bolt circle diameter 150 mm, 8 holes of 14.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 200.0,
+        "bore_diameter": 80.0,
+        "thickness": 20.0,
+        "bolt_circle_diameter": 150.0,
+        "hole_diameter": 14.0,
+        "hole_count": 8
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        200.0,
+        200.0,
+        20.0
+      ],
+      "expected_volume_mm3": 503157.4794,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-091",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 85 mm, center bore 20 mm, thickness 8 mm, bolt circle diameter 60 mm, 4 holes of 6.0 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 85.0,
+        "bore_diameter": 20.0,
+        "thickness": 8.0,
+        "bolt_circle_diameter": 60.0,
+        "hole_diameter": 6.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        85.0,
+        85.0,
+        8.0
+      ],
+      "expected_volume_mm3": 41977.961,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-092",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange outer diameter 125 mm, center bore 34 mm, thickness 12 mm, bolt circle diameter 88 mm, 6 holes of 8.5 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 125.0,
+        "bore_diameter": 34.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 88.0,
+        "hole_diameter": 8.5,
+        "hole_count": 6
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        125.0,
+        125.0,
+        12.0
+      ],
+      "expected_volume_mm3": 132281.4711,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-093",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "Circular bolt flange OD 110 mm, bore 32 mm, thickness 12 mm, PCD 80 mm, 6 equally spaced holes of 8.5 mm diameter, chamfer 1 mm",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 110.0,
+        "bore_diameter": 32.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 80.0,
+        "hole_diameter": 8.5,
+        "hole_count": 6,
+        "chamfer": 1.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        110.0,
+        110.0,
+        12.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.03
+      }
+    },
+    {
+      "id": "CAD-094",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Circular flange OD 12 cm, center bore 4 cm, thickness 1.2 cm, PCD 9 cm, 4 holes 1 cm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 120.0,
+        "bore_diameter": 40.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 90.0,
+        "hole_diameter": 10.0,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        120.0,
+        12.0
+      ],
+      "expected_volume_mm3": 116867.2467,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-095",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "Circular flange outer diameter 4 inches, center bore 1 inch, thickness 0.5 inch, bolt circle diameter 3 inches, 4 holes 0.25 inch diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 101.6,
+        "bore_diameter": 25.4,
+        "thickness": 12.7,
+        "bolt_circle_diameter": 76.2,
+        "hole_diameter": 6.35,
+        "hole_count": 4
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        101.6,
+        101.6,
+        12.7
+      ],
+      "expected_volume_mm3": 94918.9785,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-096",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange OD 110 mm, center bore 32 mm, thickness 12 mm",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 110.0,
+        "bore_diameter": 32.0,
+        "thickness": 12.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "bolt_circle_diameter",
+        "hole_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-097",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Pipe flange OD 150 mm, bore 50 mm, 6 holes 10 mm diameter",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 150.0,
+        "bore_diameter": 50.0,
+        "hole_diameter": 10.0,
+        "hole_count": 6
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "thickness",
+        "bolt_circle_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-098",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Spacer ring outer diameter 90 mm, thickness 10 mm, PCD 65 mm",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 90.0,
+        "thickness": 10.0,
+        "bolt_circle_diameter": 65.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "bore_diameter",
+        "hole_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-099",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Circular flange OD 120 mm, center bore 40 mm, thickness 12 mm, PCD 90 mm",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "outer_diameter": 120.0,
+        "bore_diameter": 40.0,
+        "thickness": 12.0,
+        "bolt_circle_diameter": 90.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "hole_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-100",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Bolt flange thickness 15 mm",
+      "expected_template": "circular_flange",
+      "expected_parameters": {
+        "thickness": 15.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "outer_diameter",
+        "bore_diameter",
+        "bolt_circle_diameter",
+        "hole_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-101",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 60 mm, leg B 50 mm, width 40 mm, thickness 6 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 60.0,
+        "leg_b": 50.0,
+        "width": 40.0,
+        "thickness": 6.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        60.0,
+        40.0,
+        50.0
+      ],
+      "expected_volume_mm3": 24960,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-102",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 80 mm, leg B 80 mm, width 50 mm, thickness 8 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 80.0,
+        "leg_b": 80.0,
+        "width": 50.0,
+        "thickness": 8.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        80.0,
+        50.0,
+        80.0
+      ],
+      "expected_volume_mm3": 60800,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-103",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 50 mm, leg B 50 mm, width 35 mm, thickness 5 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 50.0,
+        "leg_b": 50.0,
+        "width": 35.0,
+        "thickness": 5.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        50.0,
+        35.0,
+        50.0
+      ],
+      "expected_volume_mm3": 16625,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-104",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 100 mm, leg B 75 mm, width 60 mm, thickness 10 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 100.0,
+        "leg_b": 75.0,
+        "width": 60.0,
+        "thickness": 10.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        60.0,
+        75.0
+      ],
+      "expected_volume_mm3": 99000,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-105",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 70 mm, leg B 60 mm, width 45 mm, thickness 6 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 70.0,
+        "leg_b": 60.0,
+        "width": 45.0,
+        "thickness": 6.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        70.0,
+        45.0,
+        60.0
+      ],
+      "expected_volume_mm3": 33480,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-106",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 90 mm, leg B 90 mm, width 50 mm, thickness 8 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 90.0,
+        "leg_b": 90.0,
+        "width": 50.0,
+        "thickness": 8.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        90.0,
+        50.0,
+        90.0
+      ],
+      "expected_volume_mm3": 68800,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-107",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 120 mm, leg B 80 mm, width 60 mm, thickness 10 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 120.0,
+        "leg_b": 80.0,
+        "width": 60.0,
+        "thickness": 10.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        120.0,
+        60.0,
+        80.0
+      ],
+      "expected_volume_mm3": 114000,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-108",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 55 mm, leg B 45 mm, width 30 mm, thickness 5 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 55.0,
+        "leg_b": 45.0,
+        "width": 30.0,
+        "thickness": 5.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        55.0,
+        30.0,
+        45.0
+      ],
+      "expected_volume_mm3": 14250,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-109",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 75 mm, leg B 65 mm, width 40 mm, thickness 6 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 75.0,
+        "leg_b": 65.0,
+        "width": 40.0,
+        "thickness": 6.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        75.0,
+        40.0,
+        65.0
+      ],
+      "expected_volume_mm3": 32160,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-110",
+      "category": "complete_mm",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket with leg A 85 mm, leg B 70 mm, width 55 mm, thickness 8 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 85.0,
+        "leg_b": 70.0,
+        "width": 55.0,
+        "thickness": 8.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        85.0,
+        55.0,
+        70.0
+      ],
+      "expected_volume_mm3": 64680,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-111",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket base leg 60 mm, vertical leg 80 mm, width 50 mm, thickness 8 mm, 2 holes of 8.5 mm diameter",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 60.0,
+        "leg_b": 80.0,
+        "width": 50.0,
+        "thickness": 8.0,
+        "inner_fillet": 0.0,
+        "has_holes": true,
+        "hole_diameter": 8.5
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        60.0,
+        50.0,
+        80.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-112",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket base leg 80 mm, vertical leg 80 mm, width 60 mm, thickness 8 mm, 2 holes of 10.0 mm diameter",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 80.0,
+        "leg_b": 80.0,
+        "width": 60.0,
+        "thickness": 8.0,
+        "inner_fillet": 0.0,
+        "has_holes": true,
+        "hole_diameter": 10.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        80.0,
+        60.0,
+        80.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-113",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket base leg 100 mm, vertical leg 90 mm, width 55 mm, thickness 10 mm, 2 holes of 8.0 mm diameter",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 100.0,
+        "leg_b": 90.0,
+        "width": 55.0,
+        "thickness": 10.0,
+        "inner_fillet": 0.0,
+        "has_holes": true,
+        "hole_diameter": 8.0
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        100.0,
+        55.0,
+        90.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-114",
+      "category": "spatial_feature",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket leg A 70 mm, leg B 70 mm, width 50 mm, thickness 8 mm, inner fillet 4 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 70.0,
+        "leg_b": 70.0,
+        "width": 50.0,
+        "thickness": 8.0,
+        "inner_fillet": 4.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        70.0,
+        50.0,
+        70.0
+      ],
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.02
+      }
+    },
+    {
+      "id": "CAD-115",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "L-bracket leg A 6 cm, leg B 5 cm, width 4 cm, thickness 0.6 cm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 60.0,
+        "leg_b": 50.0,
+        "width": 40.0,
+        "thickness": 6.0,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        60.0,
+        40.0,
+        50.0
+      ],
+      "expected_volume_mm3": 24960,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-116",
+      "category": "unit_conversion_cm_m_inch",
+      "unit_conversion_case": true,
+      "prompt": "L-bracket leg A 3 inches, leg B 2 inches, width 2 inches, thickness 0.25 inch",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 76.2,
+        "width": 50.8,
+        "leg_b": 50.8,
+        "thickness": 6.35,
+        "inner_fillet": 0.0,
+        "has_holes": false
+      },
+      "expected_valid": true,
+      "expected_missing": [],
+      "expected_bbox_mm": [
+        76.2,
+        50.8,
+        50.8
+      ],
+      "expected_volume_mm3": 38919.277,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-117",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket leg A 60 mm, leg B 50 mm, width 40 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 60.0,
+        "leg_b": 50.0,
+        "width": 40.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "thickness"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-118",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "Angle bracket leg A 80 mm, leg B 70 mm, thickness 8 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 80.0,
+        "leg_b": 70.0,
+        "thickness": 8.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "width"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-119",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket leg A 60 mm, leg B 50 mm, width 40 mm, thickness 6 mm with mounting holes",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "leg_a": 60.0,
+        "leg_b": 50.0,
+        "width": 40.0,
+        "thickness": 6.0,
+        "has_holes": true
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "hole_diameter"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    },
+    {
+      "id": "CAD-120",
+      "category": "missing_dimension_gate",
+      "unit_conversion_case": false,
+      "prompt": "L-bracket thickness 8 mm, width 50 mm",
+      "expected_template": "l_bracket",
+      "expected_parameters": {
+        "thickness": 8.0,
+        "width": 50.0
+      },
+      "expected_valid": false,
+      "expected_missing": [
+        "leg_a",
+        "leg_b"
+      ],
+      "expected_bbox_mm": null,
+      "expected_volume_mm3": null,
+      "tolerances": {
+        "dim_mm": 0.05,
+        "bbox_mm": 0.1,
+        "volume_rel": 0.005
+      }
+    }
+  ]
+}

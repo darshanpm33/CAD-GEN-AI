@@ -1,0 +1,444 @@
+"""Parameter completeness and geometric sanity validation (never guesses missing values)."""
+
+from __future__ import annotations
+
+from typing import Any, Dict, List
+
+from core.schemas import (
+    ClarificationQuestion,
+    TemplateType,
+    ValidationIssue,
+    ValidationResult,
+)
+from core.templates import get_required_parameters, get_template_specs
+
+
+_EXAMPLE_HINTS: Dict[str, float] = {
+    "length": 100.0,
+    "diameter": 20.0,
+    "keyway_width": 5.0,
+    "keyway_depth": 3.0,
+    "keyway_length": 40.0,
+    "keyway_offset": 15.0,
+    "width": 60.0,
+    "thickness": 8.0,
+    "hole_diameter": 6.5,
+    "hole_edge_offset_x": 12.0,
+    "hole_edge_offset_y": 12.0,
+    "leg_a": 50.0,
+    "leg_b": 50.0,
+    "length_1": 60.0,
+    "diameter_1": 20.0,
+    "length_2": 40.0,
+    "diameter_2": 28.0,
+    "outer_diameter": 100.0,
+    "bore_diameter": 30.0,
+    "bolt_circle_diameter": 70.0,
+}
+
+
+def _is_missing(val: Any) -> bool:
+    if val is None:
+        return True
+    if isinstance(val, str) and val.strip() == "":
+        return True
+    return False
+
+
+def validate_parameters(template: TemplateType, params: Dict[str, Any]) -> ValidationResult:
+    """Validate completeness, numeric bounds, and geometric feasibility."""
+    specs_by_name = {s.name: s for s in get_template_specs(template)}
+    required_specs = get_required_parameters(template, params)
+
+    missing_parameters: List[str] = []
+    clarification_questions: List[ClarificationQuestion] = []
+    issues: List[ValidationIssue] = []
+
+    for spec in required_specs:
+        val = params.get(spec.name)
+        if _is_missing(val):
+            missing_parameters.append(spec.name)
+            clarification_questions.append(
+                ClarificationQuestion(
+                    parameter=spec.name,
+                    prompt=f"Please specify {spec.label} ({spec.unit}).",
+                    unit=spec.unit,
+                    reason=spec.description or f"{spec.label} is required for {template.value}.",
+                    example_value=_EXAMPLE_HINTS.get(spec.name),
+                )
+            )
+
+    # Numeric type and range checks for provided parameters
+    for name, spec in specs_by_name.items():
+        val = params.get(name)
+        if _is_missing(val):
+            continue
+        if spec.param_type == "bool":
+            continue
+        try:
+            num = float(val)
+        except (TypeError, ValueError):
+            issues.append(
+                ValidationIssue(
+                    parameter=name,
+                    code="invalid_type",
+                    message=f"{spec.label} must be numeric (got {val!r}).",
+                )
+            )
+            continue
+
+        if spec.min_value is not None and num < spec.min_value:
+            # Differentiate <= 0 vs below min threshold
+            if num <= 0 and spec.min_value > 0:
+                issues.append(
+                    ValidationIssue(
+                        parameter=name,
+                        code="non_positive",
+                        message=f"{spec.label} must be > 0 mm (got {num} mm).",
+                    )
+                )
+            else:
+                issues.append(
+                    ValidationIssue(
+                        parameter=name,
+                        code="below_minimum",
+                        message=f"{spec.label} must be >= {spec.min_value} {spec.unit} (got {num}).",
+                    )
+                )
+        if spec.max_value is not None and num > spec.max_value:
+            issues.append(
+                ValidationIssue(
+                    parameter=name,
+                    code="above_maximum",
+                    message=f"{spec.label} must be <= {spec.max_value} {spec.unit} (got {num}).",
+                )
+            )
+
+    # Geometric feasibility checks (only when required inputs exist and are positive)
+    if not missing_parameters and not any(i.code in ("invalid_type", "non_positive") for i in issues):
+        _check_geometric_feasibility(template, params, issues)
+
+    is_valid = len(missing_parameters) == 0 and not any(i.severity == "error" for i in issues)
+    return ValidationResult(
+        is_valid=is_valid,
+        missing_parameters=missing_parameters,
+        clarification_questions=clarification_questions,
+        issues=issues,
+    )
+
+
+def _check_geometric_feasibility(
+    template: TemplateType, params: Dict[str, Any], issues: List[ValidationIssue]
+) -> None:
+    if template == TemplateType.SHAFT:
+        length = float(params["length"])
+        diameter = float(params["diameter"])
+        chamfer = float(params.get("chamfer") or 0.0)
+        if chamfer > 0 and chamfer >= min(diameter / 4.0, length / 4.0):
+            issues.append(
+                ValidationIssue(
+                    parameter="chamfer",
+                    code="geometry_conflict",
+                    message=f"End chamfer ({chamfer} mm) is too large for Ø{diameter} mm × L{length} mm shaft.",
+                )
+            )
+        if bool(params.get("has_keyway")):
+            kw_w = float(params["keyway_width"])
+            kw_d = float(params["keyway_depth"])
+            kw_l = float(params["keyway_length"])
+            kw_off = float(params["keyway_offset"])
+
+            if kw_w >= diameter:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_width",
+                        code="geometry_conflict",
+                        message=f"Keyway width ({kw_w} mm) must be strictly less than shaft diameter ({diameter} mm).",
+                    )
+                )
+            if kw_d >= diameter / 2.0:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_depth",
+                        code="geometry_conflict",
+                        message=f"Keyway depth ({kw_d} mm) must be less than shaft radius ({diameter / 2.0:.2f} mm).",
+                    )
+                )
+            if kw_off + kw_l > length:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_length",
+                        code="geometry_conflict",
+                        message=(
+                            f"Keyway offset + length ({kw_off + kw_l:.2f} mm) exceeds shaft length ({length:.2f} mm)."
+                        ),
+                    )
+                )
+
+    elif template == TemplateType.STEPPED_SHAFT:
+        l1 = float(params["length_1"])
+        d1 = float(params["diameter_1"])
+        l2 = float(params["length_2"])
+        d2 = float(params["diameter_2"])
+        chamfer = float(params.get("chamfer") or 0.0)
+        if chamfer > 0 and chamfer >= min(d1 / 4.0, d2 / 4.0, l1 / 3.0, l2 / 3.0):
+            issues.append(
+                ValidationIssue(
+                    parameter="chamfer",
+                    code="geometry_conflict",
+                    message=f"End chamfer ({chamfer} mm) is too large for stepped shaft diameters.",
+                )
+            )
+        if bool(params.get("has_keyway")):
+            kw_w = float(params["keyway_width"])
+            kw_d = float(params["keyway_depth"])
+            kw_l = float(params["keyway_length"])
+            kw_off = float(params["keyway_offset"])
+            if kw_w >= d1:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_width",
+                        code="geometry_conflict",
+                        message=f"Keyway width ({kw_w} mm) must be < Stage 1 diameter ({d1} mm).",
+                    )
+                )
+            if kw_d >= d1 / 2.0:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_depth",
+                        code="geometry_conflict",
+                        message=f"Keyway depth ({kw_d} mm) must be < Stage 1 radius ({d1 / 2.0:.2f} mm).",
+                    )
+                )
+            if kw_off + kw_l > l1:
+                issues.append(
+                    ValidationIssue(
+                        parameter="keyway_length",
+                        code="geometry_conflict",
+                        message=f"Keyway offset + length ({kw_off + kw_l:.2f} mm) exceeds Stage 1 length ({l1:.2f} mm).",
+                    )
+                )
+
+    elif template == TemplateType.CIRCULAR_FLANGE:
+        import math
+
+        od = float(params["outer_diameter"])
+        bore = float(params["bore_diameter"])
+        pcd = float(params["bolt_circle_diameter"])
+        hd = float(params["hole_diameter"])
+        hc = int(params.get("hole_count", 4))
+
+        if bore >= od:
+            issues.append(
+                ValidationIssue(
+                    parameter="bore_diameter",
+                    code="geometry_conflict",
+                    message=f"Center bore ({bore} mm) must be < outer diameter ({od} mm).",
+                )
+            )
+        if pcd - hd <= bore:
+            issues.append(
+                ValidationIssue(
+                    parameter="bolt_circle_diameter",
+                    code="geometry_conflict",
+                    message=f"Bolt holes break into the center bore (PCD - hole Ø = {pcd - hd:.2f} mm <= bore {bore} mm).",
+                )
+            )
+        if pcd + hd >= od:
+            issues.append(
+                ValidationIssue(
+                    parameter="bolt_circle_diameter",
+                    code="geometry_conflict",
+                    message=f"Bolt holes break through the outer edge (PCD + hole Ø = {pcd + hd:.2f} mm >= OD {od} mm).",
+                )
+            )
+        if hc >= 2:
+            chord = pcd * math.sin(math.pi / hc)
+            if chord <= hd:
+                issues.append(
+                    ValidationIssue(
+                        parameter="hole_count",
+                        code="geometry_conflict",
+                        message=f"{hc} holes of Ø{hd} mm overlap on PCD Ø{pcd} mm (chord = {chord:.2f} mm).",
+                    )
+                )
+        chamfer = float(params.get("chamfer") or 0.0)
+        thickness = float(params["thickness"])
+        if chamfer > 0 and (chamfer >= thickness / 2.0 or chamfer >= (od - bore) / 4.0):
+            issues.append(
+                ValidationIssue(
+                    parameter="chamfer",
+                    code="geometry_conflict",
+                    message=f"Flange chamfer ({chamfer} mm) must be < half thickness and fit outer wall.",
+                )
+            )
+
+    elif template == TemplateType.RECTANGULAR_PLATE:
+        length = float(params["length"])
+        width = float(params["width"])
+        thickness = float(params["thickness"])
+        fillet = float(params.get("corner_fillet") or 0.0)
+        chamfer = float(params.get("chamfer") or 0.0)
+        max_fillet = min(length, width) / 2.0
+        if fillet >= max_fillet:
+            issues.append(
+                ValidationIssue(
+                    parameter="corner_fillet",
+                    code="geometry_conflict",
+                    message=f"Corner fillet ({fillet} mm) must be < half the smallest side ({max_fillet:.2f} mm).",
+                )
+            )
+        if chamfer > 0 and chamfer >= thickness / 2.0:
+            issues.append(
+                ValidationIssue(
+                    parameter="chamfer",
+                    code="geometry_conflict",
+                    message=f"Plate chamfer ({chamfer} mm) must be strictly less than half thickness ({thickness / 2.0:.2f} mm).",
+                )
+            )
+        if bool(params.get("has_slot")):
+            sl = float(params["slot_length"])
+            sw = float(params["slot_width"])
+            if sw > sl:
+                issues.append(
+                    ValidationIssue(
+                        parameter="slot_width",
+                        code="geometry_conflict",
+                        message=f"Slot width ({sw} mm) cannot exceed slot length ({sl} mm).",
+                    )
+                )
+            if sl >= length - 2.0 or sw >= width - 2.0:
+                issues.append(
+                    ValidationIssue(
+                        parameter="slot_length",
+                        code="geometry_conflict",
+                        message=f"Centered slot ({sl} × {sw} mm) leaves insufficient margin inside {length} × {width} mm plate.",
+                    )
+                )
+
+    elif template == TemplateType.MOUNTING_PLATE:
+        length = float(params["length"])
+        width = float(params["width"])
+        thickness = float(params["thickness"])
+        hd = float(params["hole_diameter"])
+        ox = float(params["hole_edge_offset_x"])
+        oy = float(params["hole_edge_offset_y"])
+        hc = int(params.get("hole_count", 4))
+        fillet = float(params.get("corner_fillet") or 0.0)
+        hole_depth = params.get("hole_depth")
+
+        if fillet >= min(length, width) / 2.0:
+            issues.append(
+                ValidationIssue(
+                    parameter="corner_fillet",
+                    code="geometry_conflict",
+                    message=f"Corner fillet ({fillet} mm) must be < half the smallest side ({min(length, width) / 2.0:.2f} mm).",
+                )
+            )
+        if hole_depth is not None and float(hole_depth) >= thickness:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_depth",
+                    code="geometry_conflict",
+                    message=f"Blind hole depth ({hole_depth} mm) must be < plate thickness ({thickness} mm); leave blank for through-holes.",
+                )
+            )
+
+        if hc not in (2, 4):
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_count",
+                    code="unsupported_value",
+                    message="Mounting plate supports 2 or 4 symmetric holes.",
+                )
+            )
+        if ox <= hd / 2.0:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_edge_offset_x",
+                    code="geometry_conflict",
+                    message=f"Hole X edge offset ({ox} mm) must exceed hole radius ({hd / 2.0:.2f} mm) so the hole stays inside the plate.",
+                )
+            )
+        if oy <= hd / 2.0:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_edge_offset_y",
+                    code="geometry_conflict",
+                    message=f"Hole Y edge offset ({oy} mm) must exceed hole radius ({hd / 2.0:.2f} mm) so the hole stays inside the plate.",
+                )
+            )
+        if 2.0 * ox >= length:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_edge_offset_x",
+                    code="geometry_conflict",
+                    message=f"2 × X edge offset ({2.0 * ox:.2f} mm) must be less than plate length ({length} mm).",
+                )
+            )
+        if hc == 4 and 2.0 * oy >= width:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_edge_offset_y",
+                    code="geometry_conflict",
+                    message=f"2 × Y edge offset ({2.0 * oy:.2f} mm) must be less than plate width ({width} mm).",
+                )
+            )
+        if hc == 4 and (length - 2.0 * ox) <= hd:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_diameter",
+                    code="geometry_conflict",
+                    message="Opposing holes overlap along X.",
+                )
+            )
+        if hc == 4 and (width - 2.0 * oy) <= hd:
+            issues.append(
+                ValidationIssue(
+                    parameter="hole_diameter",
+                    code="geometry_conflict",
+                    message="Opposing holes overlap along Y.",
+                )
+            )
+
+    elif template == TemplateType.L_BRACKET:
+        leg_a = float(params["leg_a"])
+        leg_b = float(params["leg_b"])
+        width = float(params["width"])
+        t = float(params["thickness"])
+        fillet = float(params.get("inner_fillet") or 0.0)
+
+        if t >= leg_a:
+            issues.append(
+                ValidationIssue(
+                    parameter="thickness",
+                    code="geometry_conflict",
+                    message=f"Thickness ({t} mm) must be less than Base Leg A ({leg_a} mm).",
+                )
+            )
+        if t >= leg_b:
+            issues.append(
+                ValidationIssue(
+                    parameter="thickness",
+                    code="geometry_conflict",
+                    message=f"Thickness ({t} mm) must be less than Vertical Leg B ({leg_b} mm).",
+                )
+            )
+        if fillet > 0 and fillet >= min(leg_a - t, leg_b - t):
+            issues.append(
+                ValidationIssue(
+                    parameter="inner_fillet",
+                    code="geometry_conflict",
+                    message=f"Inner fillet ({fillet} mm) is too large for leg lengths and thickness.",
+                )
+            )
+        if bool(params.get("has_holes")):
+            hd = float(params["hole_diameter"])
+            if hd >= width or hd >= (leg_a - t) or hd >= (leg_b - t):
+                issues.append(
+                    ValidationIssue(
+                        parameter="hole_diameter",
+                        code="geometry_conflict",
+                        message=f"Hole diameter ({hd} mm) does not fit cleanly on the L-bracket legs.",
+                    )
+                )
