@@ -7,8 +7,8 @@ services:
     dockerfilePath: ./Dockerfile
     branch: main
     autoDeploy: true
-    # Standard plan (2 GB RAM) recommended for OpenCASCADE HLR + CadQuery + Trimesh workloads
-    plan: standard
+    # Free plan: 512 MB RAM, 0.1 CPU, spins down after 15 min idle (no billing card required)
+    plan: free
     healthCheckPath: /_stcore/health
     envVars:
       - key: CADGEN_ENV
