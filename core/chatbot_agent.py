@@ -77,14 +77,14 @@ _CHAT_SYSTEM_PROMPT = """You are CADGEN AI, an intelligent conversational mechan
 You help engineers create, modify, and analyse actual 3D B-Rep CAD models via validated JSON specifications.
 
 CRITICAL ENGINEERING & SAFETY RULES:
-1. NEVER invent essential missing dimensions (lengths, diameters, thicknesses, hole diameters, step dimensions). If required dimensions are missing, set requires_clarification=true, list them in missing_dimensions, and ask concisely.
-2. Follow-up messages (e.g. 'change thickness to 15 mm', 'add a central circular cutout of 30 mm diameter', 'change hole diameter to 10 mm') MUST modify ONLY the targeted part/feature while preserving all unrelated primitives, holes, and dimensions of the current design!
-3. If the user asks a question ('explain the current model', 'what is the weight/volume?', 'summarize rules'), set intent='question', target_mode='unchanged', requires_clarification=false so NO unnecessary CAD regeneration occurs.
-4. For combinations of shapes (e.g. box base + cylinder support) or arbitrary holes/cutouts/patterns/cones/spheres, use target_mode='custom_cad' with explicit custom_primitives (all in mm) and custom_features.
-   - Standard XY centering: plates/boxes at center=[0,0,0] with anchor='z_bottom'. Vertical attachments placed on top have center=[0,0,base_height] with anchor='z_bottom'.
-   - Standard corner holes on a plate without explicit edge margin: you may use linear_hole_pattern(count=4, edge_offset_x=15, edge_offset_y=15) and clearly disclose that margin in default_items.
+1. NEVER invent essential missing dimensions (lengths, diameters, thicknesses, hole diameters, step dimensions, blind/pocket depths). If required dimensions are missing, set requires_clarification=true, list them in missing_dimensions, and ask concisely.
+2. Follow-up messages (e.g. 'apply a 3 mm fillet to all edges', 'add a 5 mm central through-hole', 'add a 10 x 5 mm rectangular pocket on the top face', 'change cube height to 40 mm') MUST modify ONLY the targeted part/feature while preserving all unrelated primitives, holes, and compatible features!
+3. If the user asks a question ('explain the current model', 'what is the weight/volume?', 'list features'), set intent='question', target_mode='unchanged', requires_clarification=false so NO unnecessary CAD regeneration occurs.
+4. For combinations of shapes, cubes, cylinders, cones, spheres, hex/tri prisms, lofts, sweeps, shells, pockets, counterbores, countersinks, keyways, mirrors, or simplified mechanical components (nut, bolt, washer, bush, spacer, bearing_simplified, pulley, gear_simplified, coupling, housing, enclosure), use target_mode='custom_cad' with explicit custom_primitives (all in mm) and custom_features.
+   - Standard XY centering: cubes/boxes/plates at center=[0,0,0] with anchor='z_bottom'. Vertical attachments placed on top have center=[0,0,base_height] with anchor='z_bottom'.
+   - Simplified fasteners/gears/bearings are non-certified envelopes; disclose any defaults cleanly in default_items.
 5. Convert cm (x10), m (x1000), and inches (x25.4) into millimeters (mm).
-6. For unsupported geometry (complex organic surfaces, splines, gears not expressible via boxes/cylinders/cones/spheres/polygons/holes/slots/pockets/patterns/fillets/chamfers), set intent='unsupported' and explain cleanly.
+6. For unsupported freeform/organic geometry (complex sculpted surfaces, organic NURBS/airfoils), set intent='unsupported' and explain cleanly.
 """
 
 
@@ -226,7 +226,9 @@ def _snapshot_summary_dict(spec: ChatbotSpecSnapshot) -> Dict[str, Any]:
     if spec.custom_spec is not None:
         d: Dict[str, Any] = {"part_name": spec.part_name}
         for p in spec.custom_spec.primitives:
-            if p.kind == "box":
+            if p.kind == "cube":
+                d[p.primitive_id] = f"{p.length}×{p.length}×{p.length} mm cube"
+            elif p.kind == "box":
                 d[p.primitive_id] = f"{p.length}x{p.width}x{p.height} mm"
             elif p.kind == "cylinder":
                 d[p.primitive_id] = f"Ø{p.diameter}x{p.height} mm"
@@ -234,11 +236,64 @@ def _snapshot_summary_dict(spec: ChatbotSpecSnapshot) -> Dict[str, Any]:
                 d[p.primitive_id] = f"Ø{p.bottom_diameter}->Ø{p.top_diameter}x{p.height} mm"
             elif p.kind == "sphere":
                 d[p.primitive_id] = f"Ø{p.diameter} mm"
+            elif p.kind == "hexagonal_prism":
+                d[p.primitive_id] = f"Hex AF{p.across_flats or p.diameter}x{p.height} mm"
+            else:
+                d[p.primitive_id] = p.label or p.kind
         for f in spec.custom_spec.features:
             if f.enabled:
                 d[f.feature_id] = f.label or f.kind
         return d
     return dict(spec.template_parameters)
+
+
+def undo_revision(state: ChatbotConversationState) -> ChatTurnOutcome:
+    """Pop the latest design revision onto the redo_stack and restore the prior snapshot."""
+    if len(state.revision_stack) >= 2:
+        popped = state.revision_stack.pop()
+        state.redo_stack.append(popped)
+        prev = state.revision_stack[-1]
+        state.current_spec = copy.deepcopy(prev.spec)
+        state.last_valid_model = prev.model
+        state.current_features = list(prev.model.feature_summary) if prev.model else []
+        state.feature_dependencies = (
+            list(prev.spec.custom_spec.feature_dependencies) if prev.spec.custom_spec else []
+        )
+        state.current_dimensions = _snapshot_summary_dict(prev.spec)
+        state.pending_clarifications = []
+        state.generation_status = "generated"
+        msg = f"Undid **Rev {popped.revision_number:02d}** and restored **Rev {prev.revision_number:02d}** (`{prev.spec.part_name}` — {prev.summary})."
+        state.append_message(
+            ChatMessage(role="assistant", content=msg, intent="revert", action_taken="reverted", revision_number=prev.revision_number)
+        )
+        return ChatTurnOutcome(state=state, assistant_reply=msg, intent="revert", regenerated=True, parser_mode="deterministic_chat")
+    msg = "There is no earlier design revision in this conversation to undo."
+    state.append_message(ChatMessage(role="assistant", content=msg, intent="revert", action_taken="no_prior_revision"))
+    return ChatTurnOutcome(state=state, assistant_reply=msg, intent="revert", parser_mode="deterministic_chat")
+
+
+def redo_revision(state: ChatbotConversationState) -> ChatTurnOutcome:
+    """Re-apply the most recently undone snapshot from redo_stack."""
+    if state.redo_stack:
+        restored = state.redo_stack.pop()
+        state.revision_stack.append(restored)
+        state.current_spec = copy.deepcopy(restored.spec)
+        state.last_valid_model = restored.model
+        state.current_features = list(restored.model.feature_summary) if restored.model else []
+        state.feature_dependencies = (
+            list(restored.spec.custom_spec.feature_dependencies) if restored.spec.custom_spec else []
+        )
+        state.current_dimensions = _snapshot_summary_dict(restored.spec)
+        state.pending_clarifications = []
+        state.generation_status = "generated"
+        msg = f"Redid **Rev {restored.revision_number:02d}** (`{restored.spec.part_name}` — {restored.summary})."
+        state.append_message(
+            ChatMessage(role="assistant", content=msg, intent="redo", action_taken="redone", revision_number=restored.revision_number)
+        )
+        return ChatTurnOutcome(state=state, assistant_reply=msg, intent="redo", regenerated=True, parser_mode="deterministic_chat")
+    msg = "There is no undone revision available to redo."
+    state.append_message(ChatMessage(role="assistant", content=msg, intent="redo", action_taken="no_redo_revision"))
+    return ChatTurnOutcome(state=state, assistant_reply=msg, intent="redo", parser_mode="deterministic_chat")
 
 
 def _synthesize_and_update(
@@ -317,10 +372,18 @@ def _synthesize_and_update(
     spec.template_parameters = dict(params)
     state.current_spec = spec
     state.current_features = list(model.feature_summary)
+    if spec.custom_spec is not None:
+        state.feature_dependencies = list(spec.custom_spec.feature_dependencies)
+    else:
+        state.feature_dependencies = [f"[Template] {spec.template.value}"]
+    state.feature_history.append(
+        f"Rev {next_rev:02d}: {'; '.join(proposed_changes) if proposed_changes else spec.part_name}"
+    )
     state.current_dimensions = _snapshot_summary_dict(spec)
     state.pending_clarifications = []
     state.last_valid_model = model
     state.generation_status = "generated"
+    state.redo_stack = []
     if state.title == "New CAD Design" and spec.part_name:
         state.title = spec.part_name
     state.revision_stack.append(
@@ -337,8 +400,11 @@ def _synthesize_and_update(
         f"{reply_prefix}\n\n"
         f"**Rev {next_rev:02d} Generated (`isValid={model.is_valid}`):** "
         f"`{bb.dx:.1f} × {bb.dy:.1f} × {bb.dz:.1f} mm` | Volume `{model.volume_mm3:,.2f} mm³` | "
+        f"Faces: `{model.face_count}`, Edges: `{model.edge_count}` | "
         f"Rules: `{rule_report.overall_status.value}`"
     )
+    if spec.custom_spec is not None and spec.custom_spec.is_simplified_component and spec.custom_spec.standards_note:
+        full_reply += f"\n\n*Engineering Note:* {spec.custom_spec.standards_note}"
     if spec.suggested_defaults:
         full_reply += "\n\n*Suggested defaults:* " + ", ".join(f"{k}={v}" for k, v in spec.suggested_defaults.items())
     state.append_message(
@@ -500,10 +566,35 @@ def _apply_deterministic_modification(state: ChatbotConversationState, text: str
             state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
             return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
 
-    # 3. Operations requiring CustomCADSpec (adding cutouts, circular patterns, pockets, cones, etc.)
+    # 3. Operations requiring CustomCADSpec (adding cutouts, through-holes, counterbores, pockets, fillets, shells, etc.)
     needs_custom = (
         spec.template == TemplateType.CUSTOM_CAD
-        or any(k in lower for k in ("cutout", "pocket", "circular pattern", "cone", "sphere", "remove ", "cylinder support"))
+        or any(
+            k in lower
+            for k in (
+                "cutout",
+                "pocket",
+                "through-hole",
+                "through hole",
+                "blind hole",
+                "counterbore",
+                "countersink",
+                "tapped",
+                "shell",
+                "mirror",
+                "rib",
+                "groove",
+                "keyway",
+                "cavity",
+                "circular pattern",
+                "all edges",
+                "face fillet",
+                "cone",
+                "sphere",
+                "remove ",
+                "cylinder support",
+            )
+        )
     )
 
     if needs_custom:
@@ -572,39 +663,180 @@ def _apply_deterministic_modification(state: ChatbotConversationState, text: str
                     parser_mode="deterministic_chat",
                 )
 
-        # Add central circular cutout / hole
-        if ("add" in lower or "with" in lower or "cut" in lower) and ("cutout" in lower or "central hole" in lower or "center bore" in lower):
-            cdia = _extract_value_near_keywords(
-                text,
-                [
-                    rf"(?:diameter|dia|ø|of)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?",
-                    rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:diameter|dia)?\s*(?:central\s*)?(?:circular\s*)?(?:cutout|hole|bore)",
-                ],
-            )
-            if cdia is None:
-                msg = "What diameter (in mm) would you like for the central circular cutout?"
-                state.pending_clarifications = ["central cutout diameter (mm)"]
+        # Add central / through-hole / blind-hole / counterbore / countersink / pocket / shell / mirror / rib / groove
+        if any(k in lower for k in ("counterbore", "counter bore")):
+            hd = _extract_value_near_keywords(text, [rf"(?:hole|through|bolt)?\s*(?:diameter|dia|ø)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?", rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:through\s*)?hole"])
+            cbd = _extract_value_near_keywords(text, [rf"counter\s*bore\s*(?:diameter|dia|ø)?\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            cbdep = _extract_value_near_keywords(text, [rf"(?:counter\s*bore\s*)?depth\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            if hd is None or cbd is None or cbdep is None:
+                msg = "Please specify hole diameter, counterbore diameter, and counterbore depth (in mm)."
+                state.pending_clarifications = ["hole diameter", "counterbore diameter", "counterbore depth"]
                 state.generation_status = "awaiting_clarification"
                 state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
                 return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
-            cs.features = [f for f in cs.features if f.feature_id != "central_cutout"]
             cs.features.append(
                 CADFeatureSpec(
-                    feature_id="central_cutout",
-                    kind="circular_cutout",
+                    feature_id=f"cbore_{len(cs.features) + 1}",
+                    kind="counterbore_hole",
                     center=[0.0, 0.0],
-                    diameter=cdia,
-                    label=f"Central circular cutout Ø{cdia:g} mm",
+                    diameter=hd,
+                    counterbore_diameter=cbd,
+                    counterbore_depth=cbdep,
+                    label=f"Counterbore Ø{hd:g} / CB Ø{cbd:g}×{cbdep:g} mm",
                 )
             )
-            spec.explicit_requirements["central_cutout"] = f"Ø{cdia:g} mm"
-            changes.append(f"Added central circular cutout Ø{cdia:g} mm")
+            changes.append(f"Added counterbore Ø{hd:g} / Ø{cbd:g}×{cbdep:g} mm")
+            return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"Adding counterbore hole Ø{hd:g} mm (CB Ø{cbd:g}×{cbdep:g} mm).", proposed_changes=changes, parser_mode="deterministic_chat")
+
+        if any(k in lower for k in ("countersink", "counter sink")):
+            hd = _extract_value_near_keywords(text, [rf"(?:hole|through|bolt)?\s*(?:diameter|dia|ø)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?", rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:through\s*)?hole"])
+            csd = _extract_value_near_keywords(text, [rf"counter\s*sink\s*(?:diameter|dia|ø)?\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            if hd is None or csd is None:
+                msg = "Please specify through-hole diameter and countersink outer diameter (in mm)."
+                state.pending_clarifications = ["hole diameter", "countersink diameter"]
+                state.generation_status = "awaiting_clarification"
+                state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
+                return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
+            cs.features.append(
+                CADFeatureSpec(
+                    feature_id=f"csink_{len(cs.features) + 1}",
+                    kind="countersink_hole",
+                    center=[0.0, 0.0],
+                    diameter=hd,
+                    countersink_diameter=csd,
+                    countersink_angle_deg=90.0,
+                    label=f"Countersink Ø{hd:g} / CS Ø{csd:g}×90°",
+                )
+            )
+            changes.append(f"Added countersink Ø{hd:g} / CS Ø{csd:g} mm")
+            return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"Adding countersink hole Ø{hd:g} mm (CS Ø{csd:g} mm).", proposed_changes=changes, parser_mode="deterministic_chat")
+
+        if "pocket" in lower:
+            if "circular" in lower:
+                pdia = _extract_value_near_keywords(text, [rf"(?:diameter|dia|ø|of)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?", rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:circular\s*)?pocket"])
+                pdep = _extract_value_near_keywords(text, [rf"(?:depth|deep)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+                if pdia is None:
+                    msg = "Please specify the circular pocket diameter (and depth in mm)."
+                    state.pending_clarifications = ["circular pocket diameter (mm)"]
+                    state.generation_status = "awaiting_clarification"
+                    state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
+                    return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
+                if pdep is None:
+                    base_h = min((float(p.height or 20.0) for p in cs.primitives if p.height), default=20.0)
+                    pdep = round(min(4.0, base_h * 0.2), 2)
+                    spec.suggested_defaults["pocket_depth"] = f"{pdep:g} mm (20% of height capped at 4 mm)"
+                cs.features.append(
+                    CADFeatureSpec(
+                        feature_id=f"circ_pocket_{len(cs.features) + 1}",
+                        kind="circular_pocket",
+                        center=[0.0, 0.0],
+                        diameter=pdia,
+                        depth=pdep,
+                        label=f"Circular Pocket Ø{pdia:g}×{pdep:g} mm",
+                    )
+                )
+                changes.append(f"Added circular pocket Ø{pdia:g} × depth {pdep:g} mm")
+                return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"Creating a `{pdia:g} mm` circular pocket (`depth {pdep:g} mm`) on the top face.", proposed_changes=changes, parser_mode="deterministic_chat")
+
+            m_rect = re.search(
+                rf"(?P<a>\d+(?:\.\d+)?)\s*(?:{_U})?\s*(?:x|×|by)\s*(?P<b>\d+(?:\.\d+)?)\s*(?P<u>{_U})?",
+                text,
+                re.IGNORECASE,
+            )
+            pl = float(m_rect.group("a")) * _unit_multiplier(m_rect.group("u")) if m_rect else _extract_value_near_keywords(text, [rf"length\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            pw = float(m_rect.group("b")) * _unit_multiplier(m_rect.group("u")) if m_rect else _extract_value_near_keywords(text, [rf"width\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            pdep = _extract_value_near_keywords(text, [rf"(?:depth|deep)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            if pl is None or pw is None:
+                msg = "Please specify the rectangular pocket length × width (and depth in mm)."
+                state.pending_clarifications = ["pocket length × width (mm)"]
+                state.generation_status = "awaiting_clarification"
+                state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
+                return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
+            if pdep is None:
+                base_h = min((float(p.height or 20.0) for p in cs.primitives if p.height), default=20.0)
+                pdep = round(min(4.0, base_h * 0.2), 2)
+                spec.suggested_defaults["pocket_depth"] = f"{pdep:g} mm (top-face blind depth)"
+            cs.features.append(
+                CADFeatureSpec(
+                    feature_id=f"rect_pocket_{len(cs.features) + 1}",
+                    kind="rectangular_pocket",
+                    center=[0.0, 0.0],
+                    length=pl,
+                    width=pw,
+                    depth=pdep,
+                    label=f"Rectangular Pocket {pl:g}×{pw:g}×{pdep:g} mm (top face)",
+                )
+            )
+            spec.explicit_requirements[f"pocket_{len(cs.features)}"] = f"{pl:g}×{pw:g} mm"
+            changes.append(f"Added {pl:g} × {pw:g} mm rectangular pocket on top face (depth {pdep:g} mm)")
             return _synthesize_and_update(
                 state,
                 spec,
                 text,
                 intent="modify_design",
-                reply_prefix=f"I'll add a central circular cutout of `{cdia:g} mm` diameter to the current design and regenerate.",
+                reply_prefix=f"Creating a `{pl:g} × {pw:g} mm` rectangular pocket (`depth {pdep:g} mm`) on the top face.",
+                proposed_changes=changes,
+                parser_mode="deterministic_chat",
+            )
+
+        if "shell" in lower:
+            wt = _extract_value_near_keywords(text, [rf"(?:wall|thickness|shell)\s*(?:of|to|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?", rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:mm\s*)?(?:wall|shell)"])
+            if wt is None:
+                msg = "Please specify the wall thickness (in mm) for the shell operation."
+                state.pending_clarifications = ["wall thickness (mm)"]
+                state.generation_status = "awaiting_clarification"
+                state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
+                return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
+            cs.features.append(CADFeatureSpec(feature_id=f"shell_{len(cs.features)+1}", kind="shell", wall_thickness=wt, face_scope="bottom" if "bottom" in lower else "top"))
+            changes.append(f"Shelled solid with {wt:g} mm wall thickness")
+            return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"Applying a `{wt:g} mm` shell hollowing operation.", proposed_changes=changes, parser_mode="deterministic_chat")
+
+        if "mirror" in lower:
+            plane = "XZ" if "xz" in lower else ("XY" if "xy" in lower else "YZ")
+            cs.features.append(CADFeatureSpec(feature_id=f"mirror_{len(cs.features)+1}", kind="mirror", mirror_plane=plane))
+            changes.append(f"Mirrored solid across {plane} plane")
+            return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"Mirroring the geometry across the `{plane}` plane.", proposed_changes=changes, parser_mode="deterministic_chat")
+
+        if ("add" in lower or "with" in lower or "cut" in lower or "drill" in lower) and any(
+            k in lower for k in ("cutout", "central hole", "center bore", "through-hole", "through hole", "blind hole", "central through")
+        ):
+            is_blind = "blind" in lower
+            cdia = _extract_value_near_keywords(
+                text,
+                [
+                    rf"(?:diameter|dia|ø|of)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?",
+                    rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:diameter|dia)?\s*(?:central\s*)?(?:circular\s*)?(?:through[\-\s]*|blind\s*)?(?:cutout|hole|bore)",
+                ],
+            )
+            hdep = _extract_value_near_keywords(text, [rf"(?:depth|deep)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"]) if is_blind else None
+            if cdia is None or (is_blind and hdep is None):
+                msg = "What diameter (and depth for blind hole, in mm) would you like for the hole?"
+                state.pending_clarifications = ["hole diameter (mm)"] + (["hole depth (mm)"] if is_blind else [])
+                state.generation_status = "awaiting_clarification"
+                state.append_message(ChatMessage(role="assistant", content=msg, intent="modify_design", action_taken="clarification"))
+                return ChatTurnOutcome(state=state, assistant_reply=msg, intent="modify_design", clarification_needed=True, parser_mode="deterministic_chat")
+            fkind = "blind_hole" if is_blind else ("through_hole" if "through" in lower else "circular_cutout")
+            fid = f"{fkind}_{len(cs.features) + 1}" if fkind != "circular_cutout" else "central_cutout"
+            if fkind == "circular_cutout":
+                cs.features = [f for f in cs.features if f.feature_id != "central_cutout"]
+            cs.features.append(
+                CADFeatureSpec(
+                    feature_id=fid,
+                    kind=fkind,
+                    center=[0.0, 0.0],
+                    diameter=cdia,
+                    depth=hdep,
+                    label=f"{fkind.replace('_', ' ').title()} Ø{cdia:g} mm",
+                )
+            )
+            spec.explicit_requirements[fid] = f"Ø{cdia:g} mm"
+            changes.append(f"Added {fkind.replace('_', ' ')} Ø{cdia:g} mm")
+            return _synthesize_and_update(
+                state,
+                spec,
+                text,
+                intent="modify_design",
+                reply_prefix=f"I'll add a `{cdia:g} mm` {fkind.replace('_', ' ')} to the current design and regenerate.",
                 proposed_changes=changes,
                 parser_mode="deterministic_chat",
             )
@@ -692,21 +924,41 @@ def _apply_deterministic_modification(state: ChatbotConversationState, text: str
                 parser_mode="deterministic_chat",
             )
 
-        # Add chamfer or fillet
+        # Add chamfer or fillet (respecting exact edge_scope: all / top / bottom / vertical / ends)
+        scope_sel = "top"
+        if "all edge" in lower or "all outer" in lower or "every edge" in lower:
+            scope_sel = "all"
+        elif "bottom" in lower:
+            scope_sel = "bottom"
+        elif "vertical" in lower:
+            scope_sel = "vertical"
+        elif "end" in lower:
+            scope_sel = "ends"
+        elif "top" in lower:
+            scope_sel = "top"
+        elif any(p.kind == "cube" for p in cs.primitives):
+            scope_sel = "all"
+
         if "chamfer" in lower:
             cv = _extract_value_near_keywords(text, [rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*chamfer", rf"chamfer\s*(?:of|to|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
             if cv and cv > 0:
                 cs.features = [f for f in cs.features if f.kind != "chamfer"]
-                cs.features.append(CADFeatureSpec(feature_id="chamfer_1", kind="chamfer", size=cv, edge_scope="top"))
-                changes.append(f"Added {cv:g} mm top chamfer")
-                return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"I'll add a `{cv:g} mm` chamfer and regenerate the model.", proposed_changes=changes, parser_mode="deterministic_chat")
+                cs.features.append(CADFeatureSpec(feature_id="chamfer_1", kind="chamfer", size=cv, edge_scope=scope_sel))
+                changes.append(f"Added {cv:g} mm chamfer ({scope_sel} edges)")
+                return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"I'll add a `{cv:g} mm` chamfer (`{scope_sel}` edges) and regenerate the model.", proposed_changes=changes, parser_mode="deterministic_chat")
         if "fillet" in lower:
             fv = _extract_value_near_keywords(text, [rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*fillet", rf"fillet\s*(?:of|to|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
             if fv and fv > 0:
-                cs.features = [f for f in cs.features if f.kind != "fillet"]
-                cs.features.append(CADFeatureSpec(feature_id="fillet_1", kind="fillet", radius=fv, edge_scope="vertical"))
-                changes.append(f"Added R{fv:g} mm fillet")
-                return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"I'll add an `R{fv:g} mm` vertical fillet and regenerate.", proposed_changes=changes, parser_mode="deterministic_chat")
+                is_face = "face fillet" in lower
+                cs.features = [f for f in cs.features if f.kind not in ("fillet", "face_fillet")]
+                if is_face:
+                    cs.features.append(CADFeatureSpec(feature_id="face_fillet_1", kind="face_fillet", radius=fv, face_scope="bottom" if "bottom" in lower else "top"))
+                    changes.append(f"Added R{fv:g} mm face fillet")
+                else:
+                    fil_scope = scope_sel if ("all" in lower or "top" in lower or "bottom" in lower or "vertical" in lower or any(p.kind == "cube" for p in cs.primitives)) else "vertical"
+                    cs.features.append(CADFeatureSpec(feature_id="fillet_1", kind="fillet", radius=fv, edge_scope=fil_scope))
+                    changes.append(f"Added R{fv:g} mm fillet ({fil_scope} edges)")
+                return _synthesize_and_update(state, spec, text, intent="modify_design", reply_prefix=f"I'll apply an `R{fv:g} mm` fillet ({changes[-1]}) and regenerate.", proposed_changes=changes, parser_mode="deterministic_chat")
 
         # Targeted dimension modifications on CustomCADSpec (hole diameter, thickness, length, width, diameter)
         new_hole_d = _extract_value_near_keywords(
@@ -751,7 +1003,23 @@ def _apply_deterministic_modification(state: ChatbotConversationState, text: str
             [rf"(?<!hole\s)(?<!cutout\s)(?:diameter|dia|od)\s*(?:to|of|=|is)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"],
         )
         for p in cs.primitives:
-            if p.kind == "box":
+            if p.kind == "cube":
+                side = float(p.length or p.width or p.height or 0.0)
+                if new_thick is not None or new_len is not None or new_wid is not None:
+                    # Preserve remaining sides at original cube size unless explicitly overwritten
+                    p.kind = "box"
+                    p.length = float(new_len if new_len is not None else side)
+                    p.width = float(new_wid if new_wid is not None else side)
+                    p.height = float(new_thick if new_thick is not None else side)
+                    if new_thick is not None:
+                        spec.explicit_requirements["height"] = f"{new_thick:g} mm"
+                        changes.append(f"Updated height -> {new_thick:g} mm (preserving length {p.length:g} × width {p.width:g} mm and compatible features)")
+                    if new_len is not None:
+                        changes.append(f"Updated length -> {new_len:g} mm")
+                    if new_wid is not None:
+                        changes.append(f"Updated width -> {new_wid:g} mm")
+                    p.label = f"Box {p.length:g} × {p.width:g} × {p.height:g} mm"
+            elif p.kind == "box":
                 if new_thick is not None:
                     p.height = new_thick
                     spec.explicit_requirements["thickness"] = f"{new_thick:g} mm"
@@ -992,6 +1260,112 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
             parser_mode="deterministic_chat",
         )
 
+    # Case B2: Standalone Cube ("Create a 30 mm cube", "cube of side 25 mm")
+    if "cube" in lower:
+        side = _extract_value_near_keywords(
+            text,
+            [
+                rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*cube\b",
+                rf"cube\s*(?:of|with|size|side|length|edge|=|:)?\s*(?:length|side|size|of)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?",
+            ],
+        )
+        if side is None:
+            triple_c = _extract_dims_triple(text)
+            side = triple_c[0] if triple_c else None
+        if side is None:
+            msg = "What side length (in mm) would you like for the cube?"
+            state.pending_clarifications = ["cube side length (mm)"]
+            state.generation_status = "awaiting_clarification"
+            state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+        cs = CustomCADSpec(
+            part_name=f"{side:g} mm Cube",
+            primitives=[SolidPrimitiveSpec(primitive_id="cube_1", kind="cube", length=side, width=side, height=side, label=f"Cube {side:g} × {side:g} × {side:g} mm")],
+            explicit_requirements={"side_length": f"{side:g} mm"},
+        )
+        spec = ChatbotSpecSnapshot(
+            part_name=cs.part_name,
+            template=TemplateType.CUSTOM_CAD,
+            template_parameters=custom_spec_to_model_params(cs),
+            custom_spec=cs,
+            explicit_requirements=cs.explicit_requirements,
+        )
+        return _synthesize_and_update(
+            state,
+            spec,
+            text,
+            intent="new_design",
+            reply_prefix=f"Understood. Creating a `{side:g} × {side:g} × {side:g} mm` solid cube.",
+            proposed_changes=[f"Created {side:g} mm cube"],
+            parser_mode="deterministic_chat",
+        )
+
+    # Case B3: Standalone Hexagonal / Triangular Prism or Enclosure / Simplified Mechanical Components
+    if "hexagonal prism" in lower or "hex prism" in lower:
+        af = _extract_value_near_keywords(
+            text,
+            [
+                rf"(?:across\s*flats|af|width|diameter|dia)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?",
+                rf"(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?\s*(?:across\s*flats|af|(?:hexagonal|hex)\s*prism)\b",
+            ],
+        )
+        h = _extract_value_near_keywords(text, [rf"(?:height|length|tall)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+        if af is None or h is None:
+            msg = "Please provide across-flats width (mm) and height (mm) for the hexagonal prism."
+            state.pending_clarifications = ["across flats (mm)", "height (mm)"]
+            state.generation_status = "awaiting_clarification"
+            state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+        cs = CustomCADSpec(part_name="Hexagonal Prism", primitives=[SolidPrimitiveSpec(primitive_id="hex_1", kind="hexagonal_prism", across_flats=af, height=h)])
+        spec = ChatbotSpecSnapshot(part_name=cs.part_name, template=TemplateType.CUSTOM_CAD, template_parameters=custom_spec_to_model_params(cs), custom_spec=cs)
+        return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating hexagonal prism (`AF {af:g} mm × H {h:g} mm`).", proposed_changes=[f"Created hexagonal prism AF{af:g}×{h:g}"], parser_mode="deterministic_chat")
+
+    if any(k in lower for k in ("hex nut", "nut ", "washer", "spur gear", "gear ", "pulley", "bearing", "spacer", "bushing", "enclosure box", "enclosure")):
+        from core.feature_registry import make_custom_spec_with_primitive
+
+        comp_kind = None
+        if "hex nut" in lower or re.search(r"\bnut\b", lower):
+            comp_kind = "nut"
+        elif "washer" in lower:
+            comp_kind = "washer"
+        elif "gear" in lower:
+            comp_kind = "gear_simplified"
+        elif "pulley" in lower:
+            comp_kind = "pulley"
+        elif "bearing" in lower:
+            comp_kind = "bearing_simplified"
+        elif "spacer" in lower:
+            comp_kind = "spacer"
+        elif "bush" in lower:
+            comp_kind = "bush"
+        elif "enclosure" in lower:
+            comp_kind = "enclosure"
+        if comp_kind is not None:
+            vals: Dict[str, Any] = {}
+            od = _extract_value_near_keywords(text, [rf"(?:outer\s*diameter|od|diameter|dia|across\s*flats|af)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            bore = _extract_value_near_keywords(text, [rf"(?:bore|inner\s*diameter|id|hole)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            hh = _extract_value_near_keywords(text, [rf"(?:height|thickness|width|length)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+            m_teeth = re.search(r"(\d+)\s*teeth", lower)
+            if od is not None:
+                vals["across_flats" if comp_kind == "nut" else "outer_diameter"] = od
+            if bore is not None:
+                vals["bore_diameter" if comp_kind == "nut" else "inner_diameter"] = bore
+            if hh is not None:
+                vals["height"] = hh
+            if m_teeth and comp_kind == "gear_simplified":
+                vals["teeth_count"] = int(m_teeth.group(1))
+            if triple is not None and comp_kind == "enclosure":
+                vals["length"], vals["width"], vals["height"] = triple
+            cs = make_custom_spec_with_primitive(comp_kind, vals)
+            spec = ChatbotSpecSnapshot(
+                part_name=cs.part_name,
+                template=TemplateType.CUSTOM_CAD,
+                template_parameters=custom_spec_to_model_params(cs),
+                custom_spec=cs,
+                suggested_defaults={"component_defaults": "Standard simplified envelope defaults applied for unspecified secondary dimensions."} if len(vals) < 2 else {},
+            )
+            return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating **{cs.part_name}** ({cs.standards_note}).", proposed_changes=[f"Created {cs.part_name}"], parser_mode="deterministic_chat")
+
     # Case C: Standalone Cone or Sphere primitives
     if "cone" in lower or "frustum" in lower:
         d1 = _extract_value_near_keywords(text, [rf"(?:bottom|base)?\s*(?:diameter|dia|ø)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
@@ -1141,23 +1515,21 @@ def process_chat_message(
     state.append_message(ChatMessage(role="user", content=clean_text))
     lower = clean_text.lower()
 
-    # Fast deterministic handle for pure explanation / revert / regenerate intents (zero extra Gemini wait on revert)
+    # Fast deterministic handle for Undo / Redo / Feature listing / pure explanation
     if re.search(r"\b(undo|revert|previous\s*(?:revision|version|model)|go\s*back)\b", lower):
-        if len(state.revision_stack) >= 2:
-            state.revision_stack.pop()
-            prev = state.revision_stack[-1]
-            state.current_spec = copy.deepcopy(prev.spec)
-            state.last_valid_model = prev.model
-            state.current_features = list(prev.model.feature_summary) if prev.model else []
-            state.current_dimensions = _snapshot_summary_dict(prev.spec)
-            state.pending_clarifications = []
-            state.generation_status = "generated"
-            msg = f"Reverted to **Rev {prev.revision_number:02d}** (`{prev.spec.part_name}` — {prev.summary})."
-            state.append_message(ChatMessage(role="assistant", content=msg, intent="revert", action_taken="reverted", revision_number=prev.revision_number))
-            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="revert", regenerated=True, parser_mode="deterministic_chat")
-        msg = "There is no earlier design revision in this conversation to revert to."
-        state.append_message(ChatMessage(role="assistant", content=msg, intent="revert", action_taken="no_prior_revision"))
-        return ChatTurnOutcome(state=state, assistant_reply=msg, intent="revert", parser_mode="deterministic_chat")
+        return undo_revision(state)
+
+    if re.search(r"\b(redo|re-apply|next\s*revision|forward)\b", lower):
+        return redo_revision(state)
+
+    if any(k in lower for k in ("list features", "show features", "feature dependencies", "what features")):
+        feats = state.current_features or ["No active features"]
+        deps = state.feature_dependencies or []
+        reply = "**Active CAD Features:**\n- " + "\n- ".join(feats)
+        if deps:
+            reply += "\n\n**Planned Dependency Execution Order:**\n- " + "\n- ".join(deps)
+        state.append_message(ChatMessage(role="assistant", content=reply, intent="question", action_taken="listed_features"))
+        return ChatTurnOutcome(state=state, assistant_reply=reply, intent="question", should_regenerate=False, parser_mode="deterministic_chat")
 
     is_question_phrase = any(
         k in lower for k in ("explain", "describe", "summarize", "what are", "what is the", "tell me about", "current model", "how much weight", "mass of")

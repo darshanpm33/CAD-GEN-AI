@@ -1,0 +1,179 @@
+{
+  "total_examples": 10,
+  "examples": [
+    {
+      "id": "TRAIN_01",
+      "user_prompt": "Create a 30 mm cube.",
+      "target_json": {
+        "intent": "new_design",
+        "target_mode": "custom_cad",
+        "requires_clarification": false,
+        "custom_primitives": [
+          {
+            "primitive_id": "cube_1",
+            "kind": "cube",
+            "length": 30.0,
+            "width": 30.0,
+            "height": 30.0
+          }
+        ],
+        "custom_features": []
+      }
+    },
+    {
+      "id": "TRAIN_02",
+      "user_prompt": "Apply a 3 mm fillet to all edges.",
+      "active_context": "30 mm cube",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "custom_features_append": [
+          {
+            "feature_id": "fillet_1",
+            "kind": "fillet",
+            "radius": 3.0,
+            "edge_scope": "all"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_03",
+      "user_prompt": "Add a 5 mm central through-hole.",
+      "active_context": "30 mm filleted cube",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "custom_features_append": [
+          {
+            "feature_id": "through_hole_1",
+            "kind": "through_hole",
+            "diameter": 5.0,
+            "center": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_04",
+      "user_prompt": "Add a 10 x 5 mm rectangular pocket on the top face.",
+      "active_context": "30 mm filleted cube with hole",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "custom_features_append": [
+          {
+            "feature_id": "rect_pocket_1",
+            "kind": "rectangular_pocket",
+            "length": 10.0,
+            "width": 5.0,
+            "center": [
+              0.0,
+              0.0
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_05",
+      "user_prompt": "Change the cube height to 40 mm.",
+      "active_context": "30 mm cube + fillet + through-hole + pocket",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "primitive_update": {
+          "primitive_id": "cube_1",
+          "kind": "box",
+          "length": 30.0,
+          "width": 30.0,
+          "height": 40.0
+        },
+        "preserve_compatible_features": true
+      }
+    },
+    {
+      "id": "TRAIN_06",
+      "user_prompt": "Create a cube.",
+      "target_json": {
+        "intent": "new_design",
+        "requires_clarification": true,
+        "missing_dimensions": [
+          "cube side length (mm)"
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_07",
+      "user_prompt": "Create an M12 hex nut across flats 19 mm, bore 12 mm, thickness 10 mm.",
+      "target_json": {
+        "intent": "new_design",
+        "target_mode": "custom_cad",
+        "is_simplified_component": true,
+        "custom_primitives": [
+          {
+            "primitive_id": "nut_1",
+            "kind": "nut",
+            "across_flats": 19.0,
+            "bore_diameter": 12.0,
+            "height": 10.0
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_08",
+      "user_prompt": "Add a counterbore hole 6.6 mm through, counterbore 11 mm diameter by 6.5 mm deep.",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "custom_features_append": [
+          {
+            "feature_id": "cbore_1",
+            "kind": "counterbore_hole",
+            "diameter": 6.6,
+            "counterbore_diameter": 11.0,
+            "counterbore_depth": 6.5
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_09",
+      "user_prompt": "Add a 3 mm shell open at the top face.",
+      "target_json": {
+        "intent": "modify_design",
+        "target_mode": "custom_cad",
+        "custom_features_append": [
+          {
+            "feature_id": "shell_1",
+            "kind": "shell",
+            "wall_thickness": 3.0,
+            "face_scope": "top"
+          }
+        ]
+      }
+    },
+    {
+      "id": "TRAIN_10",
+      "user_prompt": "Convert dimensions from inches: 2 in x 1.5 in x 0.5 in plate.",
+      "target_json": {
+        "intent": "new_design",
+        "target_mode": "custom_cad",
+        "unit_origin": "inch",
+        "custom_primitives": [
+          {
+            "primitive_id": "plate_1",
+            "kind": "box",
+            "length": 50.8,
+            "width": 38.1,
+            "height": 12.7
+          }
+        ]
+      }
+    }
+  ]
+}

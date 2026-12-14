@@ -300,6 +300,43 @@ def extract_mesh_via_stl(wp: cq.Workplane, tolerance: float = 0.05) -> MeshData:
                 pass
 
 
+def _compute_requested_vs_actual(
+    template: TemplateType, params: Dict[str, Any], bbox: BoundingBox
+) -> Dict[str, Any]:
+    """Build factual requested-vs-actual dimensional audit dictionary in mm."""
+    actual = {"dx": bbox.dx, "dy": bbox.dy, "dz": bbox.dz}
+    expected: Dict[str, float] = {}
+    if template == TemplateType.CUSTOM_CAD and isinstance(params.get("custom_spec"), dict):
+        prims = params["custom_spec"].get("primitives") or []
+        if len(prims) == 1 and prims[0].get("operation", "union") == "union":
+            p = prims[0]
+            k = p.get("kind")
+            if k in ("cube", "box"):
+                for fld, ax in (("length", "dx"), ("width", "dy"), ("height", "dz")):
+                    if p.get(fld) is not None:
+                        expected[ax] = round(float(p[fld]), 4)
+            elif k in ("cylinder", "circular_profile", "nut", "washer", "bush", "spacer"):
+                d_val = p.get("outer_diameter") or p.get("diameter")
+                h_val = p.get("height")
+                if d_val is not None:
+                    expected["dx"] = round(float(d_val), 4)
+                    expected["dy"] = round(float(d_val), 4)
+                if h_val is not None:
+                    expected["dz"] = round(float(h_val), 4)
+    else:
+        for fld, ax in (("length", "dx"), ("width", "dy"), ("thickness", "dz"), ("height", "dz")):
+            if params.get(fld) is not None and template != TemplateType.SHAFT:
+                expected[ax] = round(float(params[fld]), 4)
+        if template in (TemplateType.SHAFT, TemplateType.STEPPED_SHAFT) and params.get("length") is not None:
+            expected["dx"] = round(float(params["length"]), 4)
+    deltas = {
+        ax: round(abs(actual[ax] - exp_v), 4)
+        for ax, exp_v in expected.items()
+        if ax in actual
+    }
+    return {"requested_mm": expected, "actual_bbox_mm": actual, "abs_delta_mm": deltas}
+
+
 def generate_cad_model(
     template: TemplateType,
     part_name: str,
@@ -311,6 +348,8 @@ def generate_cad_model(
         wp, features = build_cadquery_workplane(template, params)
         shape = wp.val()
         solids = wp.solids().vals()
+        faces = wp.faces().vals()
+        edges = wp.edges().vals()
 
         is_valid = bool(shape.isValid())
         volume = float(shape.Volume())
@@ -349,5 +388,8 @@ def generate_cad_model(
         center_of_mass=[round(float(com.x), 4), round(float(com.y), 4), round(float(com.z), 4)],
         mesh=mesh,
         feature_summary=features,
+        face_count=len(faces),
+        edge_count=len(edges),
+        requested_vs_actual=_compute_requested_vs_actual(template, params, bbox),
     )
     return result, wp

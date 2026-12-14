@@ -71,10 +71,11 @@ def test_authenticated_user_session_and_logout(monkeypatch):
     [b for b in at.button if b.label == "Log In"][0].click().run()
     assert not at.exception
 
-    # Protected sidebar navigation is now rendered with all 11 pages (including CAD Chatbot & 2D to 3D Converter)
+    # Protected sidebar navigation is now rendered with all 12 pages (including CAD Feature Tools, CAD Chatbot & 2D to 3D Converter)
     assert len(at.sidebar.radio) == 1
-    assert len(at.sidebar.radio[0].options) == 11
+    assert len(at.sidebar.radio[0].options) == 12
     assert "CAD Chatbot" in at.sidebar.radio[0].options
+    assert "CAD Feature Tools" in at.sidebar.radio[0].options
     assert "2D to 3D Converter" in at.sidebar.radio[0].options
 
     # Navigate to Account Settings and My Projects cleanly

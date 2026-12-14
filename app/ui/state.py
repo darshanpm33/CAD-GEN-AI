@@ -33,6 +33,7 @@ PAGES: List[str] = [
     "Dashboard",
     "AI Text-to-CAD",
     "CAD Chatbot",
+    "CAD Feature Tools",
     "2D to 3D Converter",
     "3D Model Viewer",
     "Engineering Drawing",

@@ -1,0 +1,2288 @@
+{
+  "total_cases": 106,
+  "cases": [
+    {
+      "id": "FEAT_001",
+      "category": "basic_primitives",
+      "kind": "cube",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 10.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 10.0,
+        "dy": 10.0,
+        "dz": 10.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_002",
+      "category": "basic_primitives",
+      "kind": "cube",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 20.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 20.0,
+        "dy": 20.0,
+        "dz": 20.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_003",
+      "category": "basic_primitives",
+      "kind": "cube",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 30.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 30.0,
+        "dy": 30.0,
+        "dz": 30.0
+      },
+      "verify_export": true
+    },
+    {
+      "id": "FEAT_004",
+      "category": "basic_primitives",
+      "kind": "cube",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 45.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 45.0,
+        "dy": 45.0,
+        "dz": 45.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_005",
+      "category": "basic_primitives",
+      "kind": "cube",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 60.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 60.0,
+        "dy": 60.0,
+        "dz": 60.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_006",
+      "category": "basic_primitives",
+      "kind": "box",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": 50,
+          "width": 30,
+          "height": 10
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 50.0,
+        "dy": 30.0,
+        "dz": 10.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_007",
+      "category": "basic_primitives",
+      "kind": "box",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": 80,
+          "width": 40,
+          "height": 20
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 80.0,
+        "dy": 40.0,
+        "dz": 20.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_008",
+      "category": "basic_primitives",
+      "kind": "box",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": 120,
+          "width": 90,
+          "height": 15
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 120.0,
+        "dy": 90.0,
+        "dz": 15.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_009",
+      "category": "basic_primitives",
+      "kind": "box",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": 40,
+          "width": 40,
+          "height": 60
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 40.0,
+        "dy": 40.0,
+        "dz": 60.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_010",
+      "category": "basic_primitives",
+      "kind": "box",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": 25,
+          "width": 15,
+          "height": 8
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 25.0,
+        "dy": 15.0,
+        "dz": 8.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_011",
+      "category": "invalid_gate",
+      "kind": "cube_zero",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cube",
+        "params": {
+          "length": 0.0
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_012",
+      "category": "invalid_gate",
+      "kind": "box_neg",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "box",
+        "params": {
+          "length": -20.0,
+          "width": 10.0,
+          "height": 5.0
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_013",
+      "category": "basic_primitives",
+      "kind": "cylinder",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cylinder",
+        "params": {
+          "diameter": 20,
+          "height": 40
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 20.0,
+        "dy": 20.0,
+        "dz": 40.0
+      },
+      "verify_export": true
+    },
+    {
+      "id": "FEAT_014",
+      "category": "basic_primitives",
+      "kind": "cylinder",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cylinder",
+        "params": {
+          "diameter": 35,
+          "height": 70
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 35.0,
+        "dy": 35.0,
+        "dz": 70.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_015",
+      "category": "basic_primitives",
+      "kind": "cylinder",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cylinder",
+        "params": {
+          "diameter": 50,
+          "height": 100
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 50.0,
+        "dy": 50.0,
+        "dz": 100.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_016",
+      "category": "basic_primitives",
+      "kind": "cone",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cone",
+        "params": {
+          "bottom_diameter": 40,
+          "top_diameter": 0,
+          "height": 50
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 40.0,
+        "dy": 40.0,
+        "dz": 50.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_017",
+      "category": "basic_primitives",
+      "kind": "cone",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cone",
+        "params": {
+          "bottom_diameter": 60,
+          "top_diameter": 20,
+          "height": 45
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 60.0,
+        "dy": 60.0,
+        "dz": 45.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_018",
+      "category": "basic_primitives",
+      "kind": "cone",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "cone",
+        "params": {
+          "bottom_diameter": 30,
+          "top_diameter": 10,
+          "height": 35
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 30.0,
+        "dy": 30.0,
+        "dz": 35.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_019",
+      "category": "basic_primitives",
+      "kind": "sphere",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "sphere",
+        "params": {
+          "diameter": 20
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 20.0,
+        "dy": 20.0,
+        "dz": 20.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_020",
+      "category": "basic_primitives",
+      "kind": "sphere",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "sphere",
+        "params": {
+          "diameter": 36
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 36.0,
+        "dy": 36.0,
+        "dz": 36.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_021",
+      "category": "basic_primitives",
+      "kind": "sphere",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "sphere",
+        "params": {
+          "diameter": 50
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": {
+        "dx": 50.0,
+        "dy": 50.0,
+        "dz": 50.0
+      },
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_022",
+      "category": "basic_primitives",
+      "kind": "hexagonal_prism",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "hexagonal_prism",
+        "params": {
+          "across_flats": 19,
+          "height": 12
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_023",
+      "category": "basic_primitives",
+      "kind": "hexagonal_prism",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "hexagonal_prism",
+        "params": {
+          "across_flats": 30,
+          "height": 25
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_024",
+      "category": "basic_primitives",
+      "kind": "hexagonal_prism",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "hexagonal_prism",
+        "params": {
+          "across_flats": 46,
+          "height": 30
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_025",
+      "category": "basic_primitives",
+      "kind": "triangular_prism",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "triangular_prism",
+        "params": {
+          "length": 40,
+          "width": 35,
+          "height": 20
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_026",
+      "category": "basic_primitives",
+      "kind": "extruded_polygon",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "extruded_polygon",
+        "params": {
+          "sides": 8,
+          "diameter": 50,
+          "height": 18
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_027",
+      "category": "advanced_ops",
+      "kind": "revolved_profile",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "revolved_profile",
+        "params": {
+          "outer_diameter": 60,
+          "inner_diameter": 20,
+          "height": 35,
+          "revolve_angle_deg": 360
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_028",
+      "category": "advanced_ops",
+      "kind": "loft",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "loft",
+        "params": {
+          "bottom_diameter": 50,
+          "top_diameter": 25,
+          "height": 45
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_029",
+      "category": "advanced_ops",
+      "kind": "sweep",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "sweep",
+        "params": {
+          "diameter": 10,
+          "length": 40,
+          "height": 30
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_030",
+      "category": "invalid_gate",
+      "kind": "sphere_neg",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "sphere",
+        "params": {
+          "diameter": -10
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_031",
+      "category": "mechanical_components",
+      "kind": "nut",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "nut",
+        "params": {
+          "across_flats": 17,
+          "bore_diameter": 10,
+          "height": 8
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_032",
+      "category": "mechanical_components",
+      "kind": "nut",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "nut",
+        "params": {
+          "across_flats": 19,
+          "bore_diameter": 12,
+          "height": 10
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": true
+    },
+    {
+      "id": "FEAT_033",
+      "category": "mechanical_components",
+      "kind": "nut",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "nut",
+        "params": {
+          "across_flats": 24,
+          "bore_diameter": 16,
+          "height": 13
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_034",
+      "category": "mechanical_components",
+      "kind": "bolt",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "bolt",
+        "params": {
+          "across_flats": 17,
+          "head_height": 6.4,
+          "shank_diameter": 10,
+          "shank_length": 45
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_035",
+      "category": "mechanical_components",
+      "kind": "washer",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "washer",
+        "params": {
+          "outer_diameter": 24,
+          "inner_diameter": 10.5,
+          "height": 2.5
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_036",
+      "category": "mechanical_components",
+      "kind": "bush",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "bush",
+        "params": {
+          "outer_diameter": 28,
+          "inner_diameter": 16,
+          "height": 30
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_037",
+      "category": "mechanical_components",
+      "kind": "spacer",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "spacer",
+        "params": {
+          "outer_diameter": 16,
+          "inner_diameter": 6.5,
+          "height": 22
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_038",
+      "category": "mechanical_components",
+      "kind": "bearing_simplified",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "bearing_simplified",
+        "params": {
+          "outer_diameter": 52,
+          "inner_diameter": 25,
+          "height": 15
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_039",
+      "category": "mechanical_components",
+      "kind": "pulley",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "pulley",
+        "params": {
+          "outer_diameter": 80,
+          "inner_diameter": 20,
+          "height": 24,
+          "groove_depth": 6
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_040",
+      "category": "mechanical_components",
+      "kind": "gear_simplified",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "gear_simplified",
+        "params": {
+          "module": 2.0,
+          "teeth_count": 16,
+          "height": 12,
+          "inner_diameter": 10
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": true
+    },
+    {
+      "id": "FEAT_041",
+      "category": "mechanical_components",
+      "kind": "gear_simplified",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "gear_simplified",
+        "params": {
+          "module": 2.5,
+          "teeth_count": 20,
+          "height": 12,
+          "inner_diameter": 10
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_042",
+      "category": "mechanical_components",
+      "kind": "coupling",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "coupling",
+        "params": {
+          "outer_diameter": 54,
+          "inner_diameter": 16,
+          "height": 42
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_043",
+      "category": "mechanical_components",
+      "kind": "housing",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "housing",
+        "params": {
+          "outer_diameter": 72,
+          "inner_diameter": 42,
+          "height": 36
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_044",
+      "category": "mechanical_components",
+      "kind": "enclosure",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "enclosure",
+        "params": {
+          "length": 110,
+          "width": 75,
+          "height": 40,
+          "wall_thickness": 2.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_045",
+      "category": "mechanical_components",
+      "kind": "enclosure",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "enclosure",
+        "params": {
+          "length": 110,
+          "width": 75,
+          "height": 40,
+          "wall_thickness": 3.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_046",
+      "category": "mechanical_components",
+      "kind": "enclosure",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "enclosure",
+        "params": {
+          "length": 110,
+          "width": 75,
+          "height": 40,
+          "wall_thickness": 4.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_047",
+      "category": "invalid_gate",
+      "kind": "enclosure_thick_wall",
+      "mode": "registry",
+      "payload": {
+        "mode": "registry",
+        "primitive": "enclosure",
+        "params": {
+          "length": 20,
+          "width": 20,
+          "height": 10,
+          "wall_thickness": 10
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_048",
+      "category": "holes_and_cuts",
+      "kind": "through_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "through_hole",
+        "params": {
+          "diameter": 6.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_049",
+      "category": "holes_and_cuts",
+      "kind": "through_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "through_hole",
+        "params": {
+          "diameter": 14.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_050",
+      "category": "holes_and_cuts",
+      "kind": "blind_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "blind_hole",
+        "params": {
+          "diameter": 8.0,
+          "depth": 10.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_051",
+      "category": "holes_and_cuts",
+      "kind": "blind_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "blind_hole",
+        "params": {
+          "diameter": 10.0,
+          "depth": 50.0
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_052",
+      "category": "holes_and_cuts",
+      "kind": "counterbore_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "counterbore_hole",
+        "params": {
+          "diameter": 6.6,
+          "counterbore_diameter": 11.0,
+          "counterbore_depth": 6.5
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_053",
+      "category": "holes_and_cuts",
+      "kind": "countersink_hole",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "countersink_hole",
+        "params": {
+          "diameter": 6.6,
+          "countersink_diameter": 12.6,
+          "countersink_angle_deg": 90.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_054",
+      "category": "holes_and_cuts",
+      "kind": "tapped_hole_callout",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "tapped_hole_callout",
+        "params": {
+          "thread_nominal_mm": 8.0,
+          "thread_pitch_mm": 1.25
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_055",
+      "category": "holes_and_cuts",
+      "kind": "tapped_hole_callout",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "tapped_hole_callout",
+        "params": {
+          "thread_nominal_mm": 10.0,
+          "thread_pitch_mm": 1.5,
+          "depth": 12.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_056",
+      "category": "holes_and_cuts",
+      "kind": "circular_pocket",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "circular_pocket",
+        "params": {
+          "diameter": 24.0,
+          "depth": 5.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_057",
+      "category": "holes_and_cuts",
+      "kind": "rectangular_pocket",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "rectangular_pocket",
+        "params": {
+          "length": 20.0,
+          "width": 12.0,
+          "depth": 5.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_058",
+      "category": "holes_and_cuts",
+      "kind": "rectangular_pocket",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "rectangular_pocket",
+        "params": {
+          "length": 10.0,
+          "width": 5.0,
+          "depth": 4.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_059",
+      "category": "holes_and_cuts",
+      "kind": "slot",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "slot",
+        "params": {
+          "length": 30.0,
+          "width": 8.0,
+          "depth": 0.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_060",
+      "category": "holes_and_cuts",
+      "kind": "slot",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "slot",
+        "params": {
+          "length": 26.0,
+          "width": 7.0,
+          "depth": 6.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_061",
+      "category": "holes_and_cuts",
+      "kind": "linear_hole_pattern",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "linear_hole_pattern",
+        "params": {
+          "diameter": 6.0,
+          "count_x": 2,
+          "count_y": 2,
+          "spacing_x": 40.0,
+          "spacing_y": 30.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_062",
+      "category": "holes_and_cuts",
+      "kind": "linear_hole_pattern",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "linear_hole_pattern",
+        "params": {
+          "diameter": 5.0,
+          "count_x": 3,
+          "count_y": 2,
+          "spacing_x": 20.0,
+          "spacing_y": 25.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_063",
+      "category": "holes_and_cuts",
+      "kind": "circular_hole_pattern",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "circular_hole_pattern",
+        "params": {
+          "diameter": 6.0,
+          "count": 4,
+          "pcd": 38.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_064",
+      "category": "holes_and_cuts",
+      "kind": "circular_hole_pattern",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "circular_hole_pattern",
+        "params": {
+          "diameter": 5.0,
+          "count": 6,
+          "pcd": 44.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_065",
+      "category": "holes_and_cuts",
+      "kind": "internal_cavity",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "internal_cavity",
+        "params": {
+          "wall_thickness": 4.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_066",
+      "category": "holes_and_cuts",
+      "kind": "internal_cavity",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 25
+          }
+        },
+        "feature": "internal_cavity",
+        "params": {
+          "wall_thickness": 20.0
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_067",
+      "category": "holes_and_cuts",
+      "kind": "keyway",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cylinder",
+          "params": {
+            "diameter": 32,
+            "height": 60
+          }
+        },
+        "feature": "keyway",
+        "params": {
+          "keyway_width": 6.0,
+          "keyway_depth": 3.5,
+          "keyway_length": 25.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_068",
+      "category": "holes_and_cuts",
+      "kind": "keyway",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cylinder",
+          "params": {
+            "diameter": 32,
+            "height": 60
+          }
+        },
+        "feature": "keyway",
+        "params": {
+          "keyway_width": 8.0,
+          "keyway_depth": 4.0,
+          "keyway_length": 30.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_069",
+      "category": "advanced_ops",
+      "kind": "groove",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cylinder",
+          "params": {
+            "diameter": 60,
+            "height": 20
+          }
+        },
+        "feature": "groove",
+        "params": {
+          "diameter": 36.0,
+          "width": 3.0,
+          "depth": 2.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_070",
+      "category": "advanced_ops",
+      "kind": "groove",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cylinder",
+          "params": {
+            "diameter": 60,
+            "height": 20
+          }
+        },
+        "feature": "groove",
+        "params": {
+          "diameter": 42.0,
+          "width": 4.0,
+          "depth": 2.5
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_071",
+      "category": "advanced_ops",
+      "kind": "rib",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 80,
+            "width": 60,
+            "height": 12
+          }
+        },
+        "feature": "rib",
+        "params": {
+          "length": 50,
+          "width": 6,
+          "height": 15
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_072",
+      "category": "advanced_ops",
+      "kind": "shell",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 60,
+            "width": 50,
+            "height": 30
+          }
+        },
+        "feature": "shell",
+        "params": {
+          "wall_thickness": 3.0,
+          "face_scope": "top"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_073",
+      "category": "edge_face_ops",
+      "kind": "fillet_all",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 2.0,
+          "edge_scope": "all"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_074",
+      "category": "edge_face_ops",
+      "kind": "fillet_all",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 3.0,
+          "edge_scope": "all"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_075",
+      "category": "edge_face_ops",
+      "kind": "fillet_top",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 2.5,
+          "edge_scope": "top"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_076",
+      "category": "edge_face_ops",
+      "kind": "fillet_bottom",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 2.0,
+          "edge_scope": "bottom"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_077",
+      "category": "edge_face_ops",
+      "kind": "fillet_vertical",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 4.0,
+          "edge_scope": "vertical"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_078",
+      "category": "edge_face_ops",
+      "kind": "fillet_ends",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 2.0,
+          "edge_scope": "ends"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_079",
+      "category": "edge_face_ops",
+      "kind": "face_fillet",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "box",
+          "params": {
+            "length": 50,
+            "width": 40,
+            "height": 20
+          }
+        },
+        "feature": "face_fillet",
+        "params": {
+          "radius": 2.0,
+          "face_scope": "top"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_080",
+      "category": "edge_face_ops",
+      "kind": "chamfer_all",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "chamfer",
+        "params": {
+          "size": 1.5,
+          "edge_scope": "all"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_081",
+      "category": "edge_face_ops",
+      "kind": "chamfer_top",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "chamfer",
+        "params": {
+          "size": 2.0,
+          "edge_scope": "top"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_082",
+      "category": "edge_face_ops",
+      "kind": "chamfer_vertical",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "chamfer",
+        "params": {
+          "size": 3.0,
+          "edge_scope": "vertical"
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_083",
+      "category": "invalid_gate",
+      "kind": "impossible_fillet",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 30
+          }
+        },
+        "feature": "fillet",
+        "params": {
+          "radius": 18.0,
+          "edge_scope": "all"
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_084",
+      "category": "invalid_gate",
+      "kind": "impossible_chamfer",
+      "mode": "base_plus_feature",
+      "payload": {
+        "mode": "base_plus_feature",
+        "base": {
+          "kind": "cube",
+          "params": {
+            "length": 20
+          }
+        },
+        "feature": "chamfer",
+        "params": {
+          "size": 12.0,
+          "edge_scope": "all"
+        }
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_085",
+      "category": "boolean_ops",
+      "kind": "bool_union",
+      "mode": "boolean_pair",
+      "payload": {
+        "mode": "boolean_pair",
+        "operation": "union",
+        "first": {
+          "primitive_id": "b1",
+          "kind": "box",
+          "operation": "union",
+          "length": 40,
+          "width": 40,
+          "height": 30
+        },
+        "second": {
+          "primitive_id": "c1",
+          "kind": "cylinder",
+          "operation": "union",
+          "diameter": 25,
+          "height": 40,
+          "center": [
+            10,
+            0,
+            -5
+          ]
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_086",
+      "category": "boolean_ops",
+      "kind": "bool_cut",
+      "mode": "boolean_pair",
+      "payload": {
+        "mode": "boolean_pair",
+        "operation": "cut",
+        "first": {
+          "primitive_id": "b1",
+          "kind": "box",
+          "operation": "union",
+          "length": 40,
+          "width": 40,
+          "height": 30
+        },
+        "second": {
+          "primitive_id": "c1",
+          "kind": "cylinder",
+          "operation": "cut",
+          "diameter": 25,
+          "height": 40,
+          "center": [
+            10,
+            0,
+            -5
+          ]
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_087",
+      "category": "boolean_ops",
+      "kind": "bool_intersect",
+      "mode": "boolean_pair",
+      "payload": {
+        "mode": "boolean_pair",
+        "operation": "intersect",
+        "first": {
+          "primitive_id": "b1",
+          "kind": "box",
+          "operation": "union",
+          "length": 40,
+          "width": 40,
+          "height": 30
+        },
+        "second": {
+          "primitive_id": "c1",
+          "kind": "cylinder",
+          "operation": "intersect",
+          "diameter": 25,
+          "height": 40,
+          "center": [
+            10,
+            0,
+            -5
+          ]
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_088",
+      "category": "boolean_ops",
+      "kind": "bool_mirror",
+      "mode": "mirror_test",
+      "payload": {
+        "mode": "mirror_test",
+        "length": 30,
+        "width": 20,
+        "height": 15,
+        "offset_x": 20.0,
+        "plane": "YZ"
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_089",
+      "category": "boolean_ops",
+      "kind": "box_plus_cyl_plus_hole",
+      "mode": "composite",
+      "payload": {
+        "mode": "composite",
+        "primitives": [
+          {
+            "primitive_id": "base",
+            "kind": "box",
+            "operation": "union",
+            "length": 80,
+            "width": 60,
+            "height": 12
+          },
+          {
+            "primitive_id": "boss",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 36,
+            "height": 20,
+            "center": [
+              0,
+              0,
+              12
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "bore",
+            "kind": "through_hole",
+            "diameter": 14,
+            "center": [
+              0,
+              0
+            ]
+          },
+          {
+            "feature_id": "f1",
+            "kind": "fillet",
+            "radius": 2.0,
+            "edge_scope": "vertical"
+          }
+        ]
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_090",
+      "category": "boolean_ops",
+      "kind": "bracket_pattern_fillet",
+      "mode": "composite",
+      "payload": {
+        "mode": "composite",
+        "primitives": [
+          {
+            "primitive_id": "plate",
+            "kind": "box",
+            "operation": "union",
+            "length": 100,
+            "width": 70,
+            "height": 10
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "f1",
+            "kind": "fillet",
+            "radius": 5.0,
+            "edge_scope": "vertical"
+          },
+          {
+            "feature_id": "h4",
+            "kind": "linear_hole_pattern",
+            "count": 4,
+            "diameter": 6.5,
+            "edge_offset_x": 14.0,
+            "edge_offset_y": 14.0
+          }
+        ]
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_091",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a 30 mm cube.",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_092",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a 45 mm cube",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_093",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a plate 120 x 80 x 10 mm with four holes of 8 mm diameter",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_094",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a cylinder shaft with diameter 30 mm and length 150 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_095",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a cone bottom diameter 40 mm top diameter 15 mm height 50 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_096",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a sphere diameter 36 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_097",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a hexagonal prism 30 mm across flats height 25 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_098",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create an M12 hex nut across flats 19 mm bore 12 mm height 10 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_099",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a spur gear 20 teeth bore 10 mm height 12 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_100",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create an enclosure box 100 x 70 x 40 mm",
+        "expect_clarification": false
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_101",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create a cube",
+        "expect_clarification": true
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_102",
+      "category": "nlp_single_turn",
+      "kind": "chat_single",
+      "mode": "chat_single",
+      "payload": {
+        "mode": "chat_single",
+        "prompt": "Create an organic turbine blade airfoil NURBS surface",
+        "expect_clarification": true
+      },
+      "expect_valid": false,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_103",
+      "category": "conversational_multi_turn",
+      "kind": "cube_fillet_hole_pocket_resize",
+      "mode": "chat_sequence",
+      "payload": {
+        "mode": "chat_sequence",
+        "turns": [
+          "Create a 30 mm cube.",
+          "Apply a 3 mm fillet to all edges.",
+          "Add a 5 mm central through-hole.",
+          "Add a 10 x 5 mm rectangular pocket on the top face.",
+          "Change the cube height to 40 mm."
+        ],
+        "expected_final_bbox": {
+          "dx": 30.0,
+          "dy": 30.0,
+          "dz": 40.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": true
+    },
+    {
+      "id": "FEAT_104",
+      "category": "conversational_multi_turn",
+      "kind": "plate_hole_resize_remove",
+      "mode": "chat_sequence",
+      "payload": {
+        "mode": "chat_sequence",
+        "turns": [
+          "Create a plate 100 x 80 x 12 mm with 4 holes of 8 mm diameter",
+          "Add a 2 mm fillet to vertical edges",
+          "Change hole diameter to 10 mm",
+          "Change thickness to 16 mm"
+        ],
+        "expected_final_bbox": {
+          "dx": 100.0,
+          "dy": 80.0,
+          "dz": 16.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_105",
+      "category": "conversational_multi_turn",
+      "kind": "shaft_step_chamfer_undo",
+      "mode": "chat_sequence",
+      "payload": {
+        "mode": "chat_sequence",
+        "turns": [
+          "Create a cylindrical shaft with 30 mm diameter and 150 mm length.",
+          "Change the last 40 mm to 20 mm diameter.",
+          "Add a 2 mm chamfer."
+        ],
+        "expected_final_bbox": {
+          "dx": 150.0,
+          "dy": 30.0,
+          "dz": 30.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    },
+    {
+      "id": "FEAT_106",
+      "category": "conversational_multi_turn",
+      "kind": "flange_cutout_pattern",
+      "mode": "chat_sequence",
+      "payload": {
+        "mode": "chat_sequence",
+        "turns": [
+          "Create a circular flange OD 120 mm, thickness 15 mm, center bore 30 mm, 6 bolt holes of 10 mm on bolt circle diameter 90 mm",
+          "Change bolt hole diameter to 12 mm"
+        ],
+        "expected_final_bbox": {
+          "dx": 120.0,
+          "dy": 120.0,
+          "dz": 15.0
+        }
+      },
+      "expect_valid": true,
+      "expected_bbox": null,
+      "verify_export": false
+    }
+  ]
+}

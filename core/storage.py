@@ -54,7 +54,13 @@ class ProjectStorage:
             )
             conn.commit()
 
-    def create_project(self, name: str, initial_revision: RevisionRecord) -> ProjectRecord:
+    def create_project(
+        self,
+        name: str,
+        initial_revision: RevisionRecord,
+        material: str = "Mild Steel (AISI 1018)",
+        description: str = "",
+    ) -> ProjectRecord:
         if not name or not name.strip():
             raise ValueError("Project name cannot be empty.")
         now = datetime.now().isoformat(timespec="seconds")

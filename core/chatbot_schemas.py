@@ -60,8 +60,11 @@ class ChatbotConversationState(BaseModel):
     current_design_id: Optional[str] = None
     current_spec: ChatbotSpecSnapshot = Field(default_factory=ChatbotSpecSnapshot)
     current_features: List[str] = Field(default_factory=list)
+    feature_history: List[str] = Field(default_factory=list)
+    feature_dependencies: List[str] = Field(default_factory=list)
     current_dimensions: Dict[str, Any] = Field(default_factory=dict)
     revision_stack: List[ChatDesignSnapshot] = Field(default_factory=list)
+    redo_stack: List[ChatDesignSnapshot] = Field(default_factory=list)
     pending_clarifications: List[str] = Field(default_factory=list)
     last_valid_model: Optional[CADModelResult] = None
     generation_status: Literal["idle", "awaiting_clarification", "ready", "generated", "error"] = "idle"

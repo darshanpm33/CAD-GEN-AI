@@ -158,9 +158,9 @@ def render_page() -> None:
     mat_name = get_active_material()
     repo = resolve_conversation_storage(get_auth_user())
 
-    # Top controls: conversation history switcher, new chat, undo, clear confirmation
+    # Top controls: conversation history switcher, new chat, undo, redo, clear confirmation
     with st.container(border=True):
-        c1, c2, c3, c4, c5 = st.columns([1.45, 0.9, 0.85, 1.0, 0.9])
+        c1, c2, c3, c3b, c4, c5 = st.columns([1.3, 0.8, 0.72, 0.72, 0.9, 0.8])
         saved_convs = []
         try:
             saved_convs = repo.list_conversations(limit=15)
@@ -185,7 +185,7 @@ def render_page() -> None:
                 _sync_workspace_from_chat(loaded)
                 st.rerun()
 
-        if c2.button("New Conversation", width="stretch", key="chat_btn_new"):
+        if c2.button("New Chat", width="stretch", key="chat_btn_new"):
             fresh = init_new_conversation(user_id=_current_user_id())
             st.session_state["chat_state"] = fresh
             st.session_state["chat_last_failed_prompt"] = None
@@ -193,15 +193,23 @@ def render_page() -> None:
             st.rerun()
 
         can_undo = len(state.revision_stack) >= 2
-        if c3.button("Undo Revision", width="stretch", disabled=not can_undo, key="chat_btn_undo"):
+        if c3.button("Undo", width="stretch", disabled=not can_undo, key="chat_btn_undo"):
             out = process_chat_message(state, "undo", prefer_gemini=False, material=mat_name)
             st.session_state["chat_state"] = out.state
             _sync_workspace_from_chat(out.state)
             _persist_chat(out.state)
             st.rerun()
 
+        can_redo = bool(getattr(state, "redo_stack", None))
+        if c3b.button("Redo", width="stretch", disabled=not can_redo, key="chat_btn_redo"):
+            out = process_chat_message(state, "redo", prefer_gemini=False, material=mat_name)
+            st.session_state["chat_state"] = out.state
+            _sync_workspace_from_chat(out.state)
+            _persist_chat(out.state)
+            st.rerun()
+
         confirm_clr = c4.checkbox("Confirm clear", key="chat_confirm_clear")
-        if c5.button("Clear Chat", width="stretch", disabled=not confirm_clr, key="chat_btn_clear"):
+        if c5.button("Clear", width="stretch", disabled=not confirm_clr, key="chat_btn_clear"):
             fresh = init_new_conversation(user_id=_current_user_id())
             st.session_state["chat_state"] = fresh
             st.session_state["chat_last_failed_prompt"] = None
@@ -432,8 +440,9 @@ def render_page() -> None:
                                     width="stretch",
                                     key="chat_dl_zip",
                                 )
-                    b1, b2 = st.columns(2)
-                    b1.button("Engineering Drawing", width="stretch", key="chat_nav_draw", on_click=navigate_to, args=("Engineering Drawing",))
-                    b2.button("Export Centre", width="stretch", key="chat_nav_exp", on_click=navigate_to, args=("Export Centre",))
+                    b1, b2, b3 = st.columns(3)
+                    b1.button("Feature Tools", width="stretch", key="chat_nav_ft", on_click=navigate_to, args=("CAD Feature Tools",))
+                    b2.button("Engineering Drawing", width="stretch", key="chat_nav_draw", on_click=navigate_to, args=("Engineering Drawing",))
+                    b3.button("Export Centre", width="stretch", key="chat_nav_exp", on_click=navigate_to, args=("Export Centre",))
 
     render_disclaimer(load_rules_config().get("disclaimer", ""))

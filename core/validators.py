@@ -527,7 +527,17 @@ def _check_geometric_feasibility(
                 )
             )
         for p in spec.primitives:
-            if p.kind == "box":
+            if p.kind == "cube":
+                val = p.length or p.width or p.height
+                if val is None or float(val) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.length",
+                            code="non_positive",
+                            message=f"{p.primitive_id} side length must be > 0 mm.",
+                        )
+                    )
+            elif p.kind == "box":
                 for dim_name in ("length", "width", "height"):
                     val = getattr(p, dim_name)
                     if val is None or float(val) <= 0.0:
@@ -539,16 +549,23 @@ def _check_geometric_feasibility(
                             )
                         )
             elif p.kind in ("cylinder", "circular_profile"):
-                for dim_name in ("diameter", "height"):
-                    val = getattr(p, dim_name)
-                    if val is None or float(val) <= 0.0:
-                        issues.append(
-                            ValidationIssue(
-                                parameter=f"{p.primitive_id}.{dim_name}",
-                                code="non_positive",
-                                message=f"{p.primitive_id} {dim_name} must be > 0 mm.",
-                            )
+                val_d = p.diameter or p.outer_diameter
+                if val_d is None or float(val_d) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.diameter",
+                            code="non_positive",
+                            message=f"{p.primitive_id} diameter must be > 0 mm.",
                         )
+                    )
+                if p.height is None or float(p.height) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.height",
+                            code="non_positive",
+                            message=f"{p.primitive_id} height must be > 0 mm.",
+                        )
+                    )
             elif p.kind == "cone":
                 for dim_name in ("bottom_diameter", "height"):
                     val = getattr(p, dim_name)
@@ -569,23 +586,91 @@ def _check_geometric_feasibility(
                             message=f"{p.primitive_id} diameter must be > 0 mm.",
                         )
                     )
+            elif p.kind == "hexagonal_prism":
+                af = p.across_flats or p.diameter
+                if af is None or float(af) <= 0.0 or p.height is None or float(p.height) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.across_flats",
+                            code="non_positive",
+                            message=f"{p.primitive_id} across_flats and height must be > 0 mm.",
+                        )
+                    )
+            elif p.kind == "enclosure":
+                wt = float(p.wall_thickness or 0.0)
+                L, W, H = float(p.length or 0.0), float(p.width or 0.0), float(p.height or 0.0)
+                if wt <= 0 or L <= 2 * wt + 1.0 or W <= 2 * wt + 1.0 or H <= wt + 1.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.wall_thickness",
+                            code="invalid_enclosure",
+                            message="Enclosure dimensions leave insufficient cavity for wall thickness.",
+                        )
+                    )
         for f in spec.features:
             if not f.enabled:
                 continue
-            if f.kind in ("through_hole", "blind_hole", "circular_cutout", "linear_hole_pattern", "circular_hole_pattern"):
+            if f.kind in ("through_hole", "blind_hole", "circular_cutout", "circular_pocket", "linear_hole_pattern", "circular_hole_pattern"):
                 if f.diameter is None or float(f.diameter) <= 0.0:
                     issues.append(
                         ValidationIssue(
                             parameter=f"{f.feature_id}.diameter",
                             code="non_positive",
-                            message=f"{f.feature_id} hole diameter must be > 0 mm.",
+                            message=f"{f.feature_id} hole/pocket diameter must be > 0 mm.",
                         )
                     )
-            if f.kind == "blind_hole" and (f.depth is None or float(f.depth) <= 0.0):
+            if f.kind in ("blind_hole", "circular_pocket") and (f.depth is None or float(f.depth) <= 0.0):
                 issues.append(
                     ValidationIssue(
                         parameter=f"{f.feature_id}.depth",
                         code="non_positive",
-                        message=f"Blind hole '{f.feature_id}' depth must be > 0 mm.",
+                        message=f"{f.feature_id} depth must be > 0 mm.",
                     )
                 )
+            if f.kind in ("rectangular_pocket", "pocket", "slot"):
+                if (f.length is None or float(f.length) <= 0.0) or (f.width is None or float(f.width) <= 0.0):
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{f.feature_id}.length",
+                            code="non_positive",
+                            message=f"{f.feature_id} length and width must be > 0 mm.",
+                        )
+                    )
+            if f.kind in ("fillet", "face_fillet") and (f.radius is None or float(f.radius) <= 0.0):
+                issues.append(
+                    ValidationIssue(
+                        parameter=f"{f.feature_id}.radius",
+                        code="non_positive",
+                        message=f"{f.feature_id} fillet radius must be > 0 mm.",
+                    )
+                )
+            if f.kind == "chamfer" and (f.size is None or float(f.size) <= 0.0):
+                issues.append(
+                    ValidationIssue(
+                        parameter=f"{f.feature_id}.size",
+                        code="non_positive",
+                        message=f"{f.feature_id} chamfer size must be > 0 mm.",
+                    )
+                )
+            if f.kind == "counterbore_hole":
+                d = float(f.diameter or 0.0)
+                cbd = float(f.counterbore_diameter or 0.0)
+                if d <= 0 or cbd <= d or (f.counterbore_depth is None or float(f.counterbore_depth) <= 0.0):
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{f.feature_id}.counterbore_diameter",
+                            code="invalid_counterbore",
+                            message="Counterbore requires 0 < hole diameter < counterbore diameter and positive depth.",
+                        )
+                    )
+            if f.kind == "countersink_hole":
+                d = float(f.diameter or 0.0)
+                csd = float(f.countersink_diameter or 0.0)
+                if d <= 0 or csd <= d:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{f.feature_id}.countersink_diameter",
+                            code="invalid_countersink",
+                            message="Countersink requires 0 < hole diameter < countersink diameter.",
+                        )
+                    )

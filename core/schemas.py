@@ -120,6 +120,9 @@ class CADModelResult(BaseModel):
     center_of_mass: List[float]
     mesh: Optional[MeshData] = None
     feature_summary: List[str] = Field(default_factory=list)
+    face_count: int = 0
+    edge_count: int = 0
+    requested_vs_actual: Dict[str, Any] = Field(default_factory=dict)
     error: Optional[str] = None
 
 

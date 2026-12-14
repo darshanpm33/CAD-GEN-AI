@@ -508,7 +508,7 @@ def _parse_deterministic(prompt: str) -> ParseResult:
             text,
             [
                 rf"(?:bolt\s*hole|hole)\s*(?:diameter|dia|size)\s*(?:of|is|=|:)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?",
-                rf"(?:holes|hole)\s*(?:of|with)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?\s*(?:diameter|dia)\b",
+                rf"(?:bolt\s*holes?|holes?)\s*(?:of|with|at)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})(?:\s*(?:diameter|dia))?\b",
                 rf"(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})\s*(?:diameter\s*)?(?:bolt\s*)?(?:holes|hole)\b",
             ],
         )
