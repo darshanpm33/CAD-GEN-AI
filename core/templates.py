@@ -543,6 +543,11 @@ TEMPLATE_REGISTRY: Dict[TemplateType, Dict] = {
             ),
         ],
     },
+    TemplateType.CUSTOM_CAD: {
+        "display_name": "Custom Conversational CAD (Primitives & Features)",
+        "description": "Compositional CadQuery solid synthesized from validated Chatbot CustomCADSpec JSON.",
+        "parameters": [],
+    },
 }
 
 TEXT_TO_CAD_TEMPLATES: List[TemplateType] = [

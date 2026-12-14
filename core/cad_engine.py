@@ -262,6 +262,13 @@ def build_cadquery_workplane(template: TemplateType, params: Dict[str, Any]) -> 
         if params.get("chamfer_size") is not None:
             sg.extrusion.chamfer_size_mm = float(params["chamfer_size"])
         wp, features = build_sketch_cad_workplane(sg)
+    elif template == TemplateType.CUSTOM_CAD:
+        from core.custom_cad_engine import build_custom_cad_workplane
+        from core.custom_cad_schemas import CustomCADSpec
+
+        cs_raw = params.get("custom_spec")
+        spec = CustomCADSpec.model_validate(cs_raw) if not isinstance(cs_raw, CustomCADSpec) else cs_raw
+        wp, features = build_custom_cad_workplane(spec)
     else:
         raise ValueError(f"Unsupported template: {template}")
 

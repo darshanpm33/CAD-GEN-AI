@@ -497,6 +497,30 @@ def evaluate_design_rules(
                 _check_standard_drill(float(h.diameter_mm), rules_cfg, checks)
                 break
 
+    if template == TemplateType.CUSTOM_CAD and params.get("custom_spec"):
+        from core.custom_cad_schemas import CustomCADSpec
+
+        cs_raw = params["custom_spec"]
+        spec = CustomCADSpec.model_validate(cs_raw) if not isinstance(cs_raw, CustomCADSpec) else cs_raw
+        for feat in spec.features:
+            if feat.enabled and feat.diameter and float(feat.diameter) > 0:
+                _check_standard_drill(float(feat.diameter), rules_cfg, checks)
+                break
+        heights = [float(p.height) for p in spec.primitives if p.height and float(p.height) > 0]
+        if heights:
+            min_h = min(heights)
+            checks.append(
+                RuleCheckItem(
+                    rule_id="THIN_WALL",
+                    title="Minimum Section / Wall Thickness",
+                    severity=RuleSeverity.RED if min_h < min_t_red else (RuleSeverity.YELLOW if min_h < min_t_yel else RuleSeverity.GREEN),
+                    measured=f"{min_h:.2f} mm",
+                    threshold=f">= {min_t_yel:.2f} mm",
+                    reason="Evaluated smallest primitive section height/thickness against workshop minimum.",
+                    suggested_fix="Increase thin section above 2.0 mm if structural stiffness is needed." if min_h < min_t_yel else "No action required.",
+                )
+            )
+
     return _summarize_report(checks, disclaimer)
 
 

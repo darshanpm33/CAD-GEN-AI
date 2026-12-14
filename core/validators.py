@@ -503,3 +503,89 @@ def _check_geometric_feasibility(
                         message=f"Blind hole '{h.hole_id}' depth ({h.depth_mm} mm) must be < extrusion depth ({depth} mm).",
                     )
                 )
+
+    elif template == TemplateType.CUSTOM_CAD:
+        cs_raw = params.get("custom_spec")
+        if not cs_raw:
+            issues.append(
+                ValidationIssue(
+                    parameter="custom_spec",
+                    code="missing_geometry",
+                    message="Custom CAD specification JSON is missing.",
+                )
+            )
+            return
+        from core.custom_cad_schemas import CustomCADSpec
+
+        spec = CustomCADSpec.model_validate(cs_raw) if not isinstance(cs_raw, CustomCADSpec) else cs_raw
+        if not any(p.operation == "union" for p in spec.primitives):
+            issues.append(
+                ValidationIssue(
+                    parameter="primitives",
+                    code="missing_base",
+                    message="At least one base 'union' primitive is required.",
+                )
+            )
+        for p in spec.primitives:
+            if p.kind == "box":
+                for dim_name in ("length", "width", "height"):
+                    val = getattr(p, dim_name)
+                    if val is None or float(val) <= 0.0:
+                        issues.append(
+                            ValidationIssue(
+                                parameter=f"{p.primitive_id}.{dim_name}",
+                                code="non_positive",
+                                message=f"{p.primitive_id} {dim_name} must be > 0 mm.",
+                            )
+                        )
+            elif p.kind in ("cylinder", "circular_profile"):
+                for dim_name in ("diameter", "height"):
+                    val = getattr(p, dim_name)
+                    if val is None or float(val) <= 0.0:
+                        issues.append(
+                            ValidationIssue(
+                                parameter=f"{p.primitive_id}.{dim_name}",
+                                code="non_positive",
+                                message=f"{p.primitive_id} {dim_name} must be > 0 mm.",
+                            )
+                        )
+            elif p.kind == "cone":
+                for dim_name in ("bottom_diameter", "height"):
+                    val = getattr(p, dim_name)
+                    if val is None or float(val) <= 0.0:
+                        issues.append(
+                            ValidationIssue(
+                                parameter=f"{p.primitive_id}.{dim_name}",
+                                code="non_positive",
+                                message=f"{p.primitive_id} {dim_name} must be > 0 mm.",
+                            )
+                        )
+            elif p.kind == "sphere":
+                if p.diameter is None or float(p.diameter) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.diameter",
+                            code="non_positive",
+                            message=f"{p.primitive_id} diameter must be > 0 mm.",
+                        )
+                    )
+        for f in spec.features:
+            if not f.enabled:
+                continue
+            if f.kind in ("through_hole", "blind_hole", "circular_cutout", "linear_hole_pattern", "circular_hole_pattern"):
+                if f.diameter is None or float(f.diameter) <= 0.0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{f.feature_id}.diameter",
+                            code="non_positive",
+                            message=f"{f.feature_id} hole diameter must be > 0 mm.",
+                        )
+                    )
+            if f.kind == "blind_hole" and (f.depth is None or float(f.depth) <= 0.0):
+                issues.append(
+                    ValidationIssue(
+                        parameter=f"{f.feature_id}.depth",
+                        code="non_positive",
+                        message=f"Blind hole '{f.feature_id}' depth must be > 0 mm.",
+                    )
+                )

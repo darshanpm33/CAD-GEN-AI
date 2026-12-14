@@ -32,6 +32,7 @@ BRAND_TAGLINE = "Transform Natural Language into Intelligent 3D CAD Designs"
 PAGES: List[str] = [
     "Dashboard",
     "AI Text-to-CAD",
+    "CAD Chatbot",
     "2D to 3D Converter",
     "3D Model Viewer",
     "Engineering Drawing",
@@ -109,6 +110,8 @@ def clear_workspace_state() -> None:
         "conv_source_bytes",
         "conv_side_name",
         "conv_side_bytes",
+        "chat_state",
+        "chat_last_failed_prompt",
     ):
         st.session_state[k] = None
     st.session_state["pending_parser_notes"] = []

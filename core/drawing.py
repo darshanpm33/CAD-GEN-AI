@@ -594,6 +594,15 @@ def generate_engineering_drawing(
             dxfattribs={"layer": "DIMENSIONS"},
         ).set_placement(((top_box[0] + top_box[2]) / 2.0, top_box[1] - 14.5), align=TextEntityAlignment.MIDDLE_CENTER)
 
+    elif model.template == TemplateType.CUSTOM_CAD:
+        p_cnt = int(params.get("primitive_count", 1))
+        f_cnt = int(params.get("feature_count", 0))
+        msp.add_text(
+            f"CUSTOM CAD | {p_cnt} PRIMITIVE(S) | {f_cnt} FEATURE(S) | UNITS: mm",
+            height=2.6,
+            dxfattribs={"layer": "DIMENSIONS"},
+        ).set_placement(((top_box[0] + top_box[2]) / 2.0, top_box[1] - 14.5), align=TextEntityAlignment.MIDDLE_CENTER)
+
     title_block = _draw_sheet_and_title_block(msp, model, scale_label, revision_number)
     doc.saveas(str(dxf_path))
 

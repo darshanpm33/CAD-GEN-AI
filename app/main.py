@@ -17,6 +17,7 @@ if str(ROOT_DIR) not in sys.path:
 from app.pages import (
     account_settings,
     auth_portal,
+    cad_chatbot,
     converter_2d_to_3d,
     dashboard,
     design_rules,
@@ -49,6 +50,7 @@ EXPORTS_ROOT = ROOT_DIR / "exports"
 _PAGE_RENDERERS: Dict[str, Callable[[], None]] = {
     "Dashboard": dashboard.render_page,
     "AI Text-to-CAD": text_to_cad.render_page,
+    "CAD Chatbot": cad_chatbot.render_page,
     "2D to 3D Converter": converter_2d_to_3d.render_page,
     "3D Model Viewer": viewer_3d.render_page,
     "Engineering Drawing": engineering_drawing.render_page,

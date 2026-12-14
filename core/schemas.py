@@ -17,6 +17,7 @@ class TemplateType(str, Enum):
     CIRCULAR_FLANGE = "circular_flange"
     L_BRACKET = "l_bracket"
     SKETCH_2D = "sketch_2d"
+    CUSTOM_CAD = "custom_cad"
 
 
 class RuleSeverity(str, Enum):
