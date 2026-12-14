@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import io
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -129,6 +130,23 @@ def _apply_unit_rescale(geom: StructuredGeometry2D, new_unit: str, target_span_m
     return geom
 
 
+def _safe_error_text(exc: Exception) -> str:
+    msg = re.sub(r"[A-Za-z]:\\[^\s'\"]+|/(?:app|tmp|usr|var|home)/[^\s'\"]+", "[server-path]", str(exc))
+    return msg[:200]
+
+
+def _reset_conv_correction_widgets() -> None:
+    for wk in (
+        "conv_corr_unit",
+        "conv_corr_ref_span",
+        "conv_corr_depth",
+        "conv_corr_fillet",
+        "conv_corr_chamfer",
+        "conv_part_name_edit",
+    ):
+        st.session_state.pop(wk, None)
+
+
 def _save_converted_revision(rev: RevisionRecord, model: Any, rule_report: Any, part_name: str, save_mode: str) -> None:
     storage = get_storage()
     mat_name = get_active_material()
@@ -142,6 +160,17 @@ def _save_converted_revision(rev: RevisionRecord, model: Any, rule_report: Any, 
     else:
         proj = storage.create_project(part_name, rev, material=mat_name, description=rev.instruction)
         final_rev = rev
+
+    if hasattr(storage, "record_generation_history"):
+        safe_params = {k: v for k, v in final_rev.parameters.items() if k != "structured_geometry"}
+        storage.record_generation_history(
+            input_prompt=final_rev.instruction,
+            extracted_parameters=safe_params,
+            parser_used="converter_2d_to_3d",
+            generation_status="valid" if model.is_valid else "invalid",
+            validation_status=rule_report.overall_status.value if rule_report else "UNKNOWN",
+            project_id=proj.project_id,
+        )
 
     st.session_state["active_project"] = proj
     st.session_state["active_revision"] = final_rev
@@ -266,10 +295,11 @@ def render_page() -> None:
                             extrusion_depth_mm=depth_arg,
                             mode="sketch",
                         )
+                    _reset_conv_correction_widgets()
                     st.session_state["conv_geom"] = geom
                     st.session_state["conv_result"] = None
             except Exception as exc:
-                st.error(f"2D analysis rejected or failed: {exc}")
+                st.error(f"2D analysis rejected or failed: {_safe_error_text(exc)}")
 
     geom: Optional[StructuredGeometry2D] = st.session_state.get("conv_geom")
     if geom is None:
@@ -529,7 +559,7 @@ def render_page() -> None:
                         f"3D solid verified (`isValid={model.is_valid}`, volume={model.volume_mm3:,.2f} mm³)."
                     )
             except Exception as exc:
-                st.error(f"3D solid generation failed: {exc}")
+                st.error(f"3D solid generation failed: {_safe_error_text(exc)}")
 
     # 4. 3D Preview, Save & Export
     conv_res = st.session_state.get("conv_result")
@@ -573,7 +603,7 @@ def render_page() -> None:
                     _save_converted_revision(rev, model, rule_report, part_name, mode_tag)
                     st.success(f"Saved project '{part_name}' cleanly.")
                 except Exception as exc:
-                    st.error(f"Project save failed: {exc}")
+                    st.error(f"Project save failed: {_safe_error_text(exc)}")
 
             if st.button("Prepare & Verify All Exports (STEP / STL / DXF / PDF / PNG / ZIP)", type="primary", width="stretch", key="conv_btn_export"):
                 try:
@@ -589,7 +619,7 @@ def render_page() -> None:
                         st.session_state["active_drawing"] = drw
                     st.success("All 6 export formats verified!")
                 except Exception as exc:
-                    st.error(f"Export failed: {exc}")
+                    st.error(f"Export failed: {_safe_error_text(exc)}")
 
             bundle = st.session_state.get("active_export_bundle")
             if bundle is not None:

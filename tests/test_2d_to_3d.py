@@ -318,3 +318,46 @@ def test_17_18_ui_navigation_and_persistence_regression(tmp_path: Path, monkeypa
     [b for b in at.button if "Generate Verified 3D CAD Model" in b.label][0].click().run()
     assert not at.exception
     assert at.session_state["active_model"] is not None
+
+
+def test_19_spline_warning_blind_holes_and_concurrency_guard():
+    import concurrent.futures
+    from app.pages.converter_2d_to_3d import _safe_error_text
+
+    # DXF SPLINE entity triggers clear unsupported warning alongside valid rectangle
+    spline_dxf = _make_dxf(
+        lambda msp: (
+            msp.add_lwpolyline([(0, 0), (60, 0), (60, 40), (0, 40)], close=True),
+            msp.add_spline([(5, 5), (20, 25), (40, 10)]),
+        )
+    )
+    g_sp = analyze_2d_upload("with_spline.dxf", spline_dxf, extrusion_depth_mm=10.0)
+    assert any("SPLINE" in w for w in g_sp.reconstruction_warnings)
+    assert g_sp.valid_for_cad is True
+
+    # Blind hole subtracts partial depth cleanly (volume > through-hole plate)
+    plate_h = _make_dxf(
+        lambda msp: (
+            msp.add_lwpolyline([(0, 0), (80, 0), (80, 50), (0, 50)], close=True),
+            msp.add_circle((40, 25), radius=6.0),
+        )
+    )
+    g_bh = analyze_2d_upload("blind_hole.dxf", plate_h, extrusion_depth_mm=10.0)
+    g_bh.holes[0].depth_mode = "blind"
+    g_bh.holes[0].depth_mm = 4.0
+    m_bh, _ = generate_cad_model(TemplateType.SKETCH_2D, "BlindPlate", structured_geometry_to_params(g_bh))
+    expected_blind = 40000.0 - math.pi * 36.0 * 4.0
+    assert m_bh.is_valid and abs(m_bh.volume_mm3 - expected_blind) < 25.0
+
+    # Safe path sanitization & concurrent CAD serialization
+    cleaned = _safe_error_text(RuntimeError(r"Failed reading D:\secret\local\file.dxf or /app/tmp/x.step"))
+    assert "D:\\" not in cleaned and "/app/tmp" not in cleaned
+    with concurrent.futures.ThreadPoolExecutor(max_workers=3) as ex:
+        vols = [
+            f.result()[0].volume_mm3
+            for f in [
+                ex.submit(generate_cad_model, TemplateType.SKETCH_2D, f"T{i}", structured_geometry_to_params(g_sp))
+                for i in range(3)
+            ]
+        ]
+    assert all(abs(v - 24000.0) < 5.0 for v in vols)

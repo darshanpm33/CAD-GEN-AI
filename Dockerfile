@@ -26,8 +26,10 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
-COPY requirements.txt .
-RUN pip install --no-cache-dir --default-timeout=300 --retries 10 -r requirements.txt
+COPY requirements-prod.txt .
+RUN pip install --no-cache-dir --no-compile --default-timeout=300 --retries 10 -r requirements-prod.txt \
+    && find /usr/local/lib/python3.11/site-packages -type d \( -name 'tests' -o -name 'test' \) -prune -exec rm -rf {} + \
+    && find /usr/local/lib/python3.11/site-packages -name '*.pyi' -delete
 
 COPY app ./app
 COPY config ./config

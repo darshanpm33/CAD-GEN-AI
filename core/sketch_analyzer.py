@@ -39,6 +39,7 @@ logger = logging.getLogger("cadgen.sketch_analyzer")
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024  # 10 MB cap
 MAX_PDF_PAGES = 10
 MAX_IMAGE_SIDE_PX = 2000
+MAX_DXF_ENTITIES = 10000
 ALLOWED_FORMATS = {"dxf", "png", "jpg", "jpeg", "pdf"}
 
 _DXF_INSUNITS_MAP: Dict[int, Tuple[str, float]] = {
@@ -483,6 +484,11 @@ def analyze_dxf_bytes(
     warnings: List[str] = []
 
     for idx, ent in enumerate(msp):
+        if idx >= MAX_DXF_ENTITIES:
+            warnings.append(
+                f"DXF entity cap ({MAX_DXF_ENTITIES}) reached; remaining entities were truncated for safety."
+            )
+            break
         etype = ent.dxftype()
         layer = str(getattr(ent.dxf, "layer", "0"))
         if etype == "LINE":
@@ -587,6 +593,10 @@ def analyze_dxf_bytes(
             txt = ent.dxf.text if etype == "TEXT" else ent.plain_text()
             if txt:
                 detected_dims.extend(_parse_text_dimension_notes(txt, chosen_unit, source="dxf_dim"))
+        elif etype in ("SPLINE", "ELLIPSE"):
+            msg = f"Unsupported DXF {etype} entity skipped; convert splines/ellipses to polylines or arcs."
+            if msg not in warnings:
+                warnings.append(msg)
 
     closed_chains, open_chains = _chain_open_segments(open_segments_raw, tol=0.25)
     for chain in closed_chains:
@@ -1136,18 +1146,29 @@ def analyze_2d_upload(
     mode: str = "sketch",
 ) -> StructuredGeometry2D:
     """Dispatch uploaded 2D file (DXF, PNG, JPG, JPEG, PDF) to its validated analyzer."""
+    from core.cad_engine import cad_execution_slot
+
     _, ext = validate_upload_bytes(filename, raw_bytes)
-    if ext == "dxf":
-        return analyze_dxf_bytes(
-            filename,
-            raw_bytes,
-            source_unit=source_unit,
-            extrusion_depth_mm=extrusion_depth_mm,
-            reference_target_mm=reference_target_mm,
-            mode=mode,
-        )
-    if ext == "pdf":
-        return analyze_pdf_bytes(
+    with cad_execution_slot():
+        if ext == "dxf":
+            return analyze_dxf_bytes(
+                filename,
+                raw_bytes,
+                source_unit=source_unit,
+                extrusion_depth_mm=extrusion_depth_mm,
+                reference_target_mm=reference_target_mm,
+                mode=mode,
+            )
+        if ext == "pdf":
+            return analyze_pdf_bytes(
+                filename,
+                raw_bytes,
+                mm_per_px=mm_per_px,
+                reference_target_mm=reference_target_mm,
+                extrusion_depth_mm=extrusion_depth_mm,
+                mode=mode,
+            )
+        return analyze_image_bytes(
             filename,
             raw_bytes,
             mm_per_px=mm_per_px,
@@ -1155,11 +1176,3 @@ def analyze_2d_upload(
             extrusion_depth_mm=extrusion_depth_mm,
             mode=mode,
         )
-    return analyze_image_bytes(
-        filename,
-        raw_bytes,
-        mm_per_px=mm_per_px,
-        reference_target_mm=reference_target_mm,
-        extrusion_depth_mm=extrusion_depth_mm,
-        mode=mode,
-    )

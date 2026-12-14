@@ -19,18 +19,19 @@ def is_production_mode() -> bool:
 
 
 def get_supabase_url() -> str:
-    url = os.getenv("SUPABASE_URL", "").strip().rstrip("/")
+    url = os.getenv("SUPABASE_URL", "").strip().strip('"').strip("'").rstrip("/")
     if url.endswith("/rest/v1"):
         url = url[: -len("/rest/v1")]
     return url
 
 
 def get_supabase_anon_key() -> str:
-    # Supports both legacy SUPABASE_ANON_KEY and newer SUPABASE_PUBLISHABLE_KEY naming
-    return (
+    # Supports legacy anon JWTs, sb_publishable_ keys, or custom Supabase client keys
+    raw = (
         os.getenv("SUPABASE_ANON_KEY", "").strip()
         or os.getenv("SUPABASE_PUBLISHABLE_KEY", "").strip()
     )
+    return raw.strip('"').strip("'").strip()
 
 
 def get_app_redirect_url() -> str:

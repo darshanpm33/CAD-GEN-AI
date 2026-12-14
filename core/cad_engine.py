@@ -7,9 +7,25 @@ Non-negotiable rule:
 
 from __future__ import annotations
 
+from contextlib import contextmanager
 import os
 import tempfile
-from typing import Any, Dict, List, Tuple
+import threading
+from typing import Any, Dict, Iterator, List, Tuple
+
+_CAD_EXEC_SEM = threading.BoundedSemaphore(value=1)
+
+
+@contextmanager
+def cad_execution_slot(timeout_seconds: float = 45.0) -> Iterator[None]:
+    """Serialize heavy OpenCASCADE / image-analysis work to protect 512 MB RAM containers."""
+    acquired = _CAD_EXEC_SEM.acquire(timeout=timeout_seconds)
+    if not acquired:
+        raise TimeoutError("CAD processing queue is busy. Please retry in a few seconds.")
+    try:
+        yield
+    finally:
+        _CAD_EXEC_SEM.release()
 
 import cadquery as cq
 import trimesh
@@ -284,34 +300,35 @@ def generate_cad_model(
     include_mesh: bool = True,
 ) -> Tuple[CADModelResult, cq.Workplane]:
     """Generate and validate the 3D solid, returning structured CADModelResult + Workplane."""
-    wp, features = build_cadquery_workplane(template, params)
-    shape = wp.val()
-    solids = wp.solids().vals()
+    with cad_execution_slot():
+        wp, features = build_cadquery_workplane(template, params)
+        shape = wp.val()
+        solids = wp.solids().vals()
 
-    is_valid = bool(shape.isValid())
-    volume = float(shape.Volume())
-    area = float(shape.Area())
-    bb = shape.BoundingBox()
-    com = shape.Center()
+        is_valid = bool(shape.isValid())
+        volume = float(shape.Volume())
+        area = float(shape.Area())
+        bb = shape.BoundingBox()
+        com = shape.Center()
 
-    if not is_valid or volume <= 0.0 or len(solids) == 0:
-        raise RuntimeError(
-            f"Generated CAD solid failed validity check (isValid={is_valid}, volume={volume}, solids={len(solids)})."
+        if not is_valid or volume <= 0.0 or len(solids) == 0:
+            raise RuntimeError(
+                f"Generated CAD solid failed validity check (isValid={is_valid}, volume={volume}, solids={len(solids)})."
+            )
+
+        bbox = BoundingBox(
+            xmin=round(float(bb.xmin), 4),
+            xmax=round(float(bb.xmax), 4),
+            ymin=round(float(bb.ymin), 4),
+            ymax=round(float(bb.ymax), 4),
+            zmin=round(float(bb.zmin), 4),
+            zmax=round(float(bb.zmax), 4),
+            dx=round(float(bb.xlen), 4),
+            dy=round(float(bb.ylen), 4),
+            dz=round(float(bb.zlen), 4),
         )
 
-    bbox = BoundingBox(
-        xmin=round(float(bb.xmin), 4),
-        xmax=round(float(bb.xmax), 4),
-        ymin=round(float(bb.ymin), 4),
-        ymax=round(float(bb.ymax), 4),
-        zmin=round(float(bb.zmin), 4),
-        zmax=round(float(bb.zmax), 4),
-        dx=round(float(bb.xlen), 4),
-        dy=round(float(bb.ylen), 4),
-        dz=round(float(bb.zlen), 4),
-    )
-
-    mesh = extract_mesh_via_stl(wp) if include_mesh else None
+        mesh = extract_mesh_via_stl(wp) if include_mesh else None
 
     result = CADModelResult(
         template=template,
