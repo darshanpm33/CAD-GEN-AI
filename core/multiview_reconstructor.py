@@ -18,10 +18,10 @@ from typing import Any, Dict, List, Optional, Tuple
 import numpy as np
 from pydantic import BaseModel, Field
 
-from core.llm_parser import _get_gemini_client, _get_gemini_models, _sanitize_error_reason
-from core.rate_limiter import GEMINI_RATE_LIMITER
+from core.gemini_gateway import invoke_gemini_structured
+from core.llm_parser import _get_gemini_client, _get_gemini_models
 from core.schemas import TemplateType
-from core.sketch_analyzer import analyze_2d_upload, _parse_text_dimension_notes
+from core.sketch_analyzer import analyze_2d_upload, analyze_image_bytes, _parse_text_dimension_notes
 from core.sketch_schemas import (
     DetectedDimension2D,
     ExtrusionParameters,
@@ -157,9 +157,6 @@ def _try_gemini_vision_extract(
 ) -> Tuple[Optional[_GeminiMultiViewPayload], Optional[str]]:
     if not prefer_gemini or not preview_png:
         return None, None
-    rl = GEMINI_RATE_LIMITER.check_and_record("gemini:global", max_requests=40, window_seconds=60)
-    if not rl.allowed:
-        return None, f"Gemini rate guard triggered ({rl.retry_after_seconds}s)."
     client = _get_gemini_client()
     if client is None:
         return None, "GEMINI_API_KEY not configured."
@@ -170,32 +167,19 @@ def _try_gemini_vision_extract(
     prompt = (
         "Inspect this mechanical engineering drawing and extract structured 3D parameters in mm. "
         f"Any OCR/PDF text annotations found: {dim_summary}. "
-        "Do NOT guess missing dimensions; leave missing dimensions null and describe ambiguities."
+        "Note whether isometric view is present (treat isometric ONLY as supplementary reference, never invent hidden dimensions). "
+        "Leave missing dimensions null and describe ambiguities."
     )
-    last_err: Optional[str] = None
-    for model_name in _get_gemini_models():
-        try:
-            resp = client.models.generate_content(
-                model=model_name,
-                contents=[
-                    types.Part.from_bytes(data=preview_png, mime_type="image/png"),
-                    prompt,
-                ],
-                config=types.GenerateContentConfig(
-                    system_instruction=_MULTIVIEW_SYSTEM_PROMPT,
-                    response_mime_type="application/json",
-                    response_schema=_GeminiMultiViewPayload,
-                    temperature=0.0,
-                ),
-            )
-            payload = _GeminiMultiViewPayload.model_validate_json(resp.text or "{}")
-            return payload, None
-        except Exception as exc:
-            last_err = _sanitize_error_reason(exc)
-            if "NOT_FOUND" in last_err or "404" in last_err:
-                continue
-            break
-    return None, last_err
+    payload, err_msg, _ = invoke_gemini_structured(
+        operation="multiview_vision_extract",
+        contents=[types.Part.from_bytes(data=preview_png, mime_type="image/png"), prompt],
+        system_instruction=_MULTIVIEW_SYSTEM_PROMPT,
+        response_schema=_GeminiMultiViewPayload,
+        client=client,
+        models=_get_gemini_models(),
+        rate_limit_key="gemini:multiview",
+    )
+    return payload, err_msg
 
 
 def _payload_to_template_params(template: TemplateType, payload: _GeminiMultiViewPayload) -> Dict[str, Any]:
@@ -324,6 +308,8 @@ def analyze_multiview_drawing(
     reference_target_mm: Optional[float] = None,
     extrusion_depth_mm: Optional[float] = None,
     prefer_gemini: bool = True,
+    point1_px: Optional[List[float]] = None,
+    point2_px: Optional[List[float]] = None,
 ) -> StructuredGeometry2D:
     """Analyze a multi-view engineering drawing (plus optional separate elevation view) into 3D spec."""
     geom = analyze_2d_upload(
@@ -334,6 +320,8 @@ def analyze_multiview_drawing(
         reference_target_mm=reference_target_mm,
         extrusion_depth_mm=extrusion_depth_mm,
         mode="multiview",
+        point1_px=point1_px,
+        point2_px=point2_px,
     )
 
     side_geom: Optional[StructuredGeometry2D] = None
@@ -358,34 +346,64 @@ def analyze_multiview_drawing(
             )
         )
     geom.detected_views = detected_views
+    ortho_views = [v for v in detected_views if v.view_name in ("front", "top", "side")]
+    iso_views = [v for v in detected_views if v.view_name == "isometric"]
+    geom.drawing_orientation = "multi_view" if len(ortho_views) >= 2 else ("single_view" if detected_views else "unknown")
+    if iso_views:
+        geom.reconstruction_warnings.append(
+            "Isometric view detected and treated as supplementary visual evidence only; hidden features require explicit orthographic views or user confirmation."
+        )
 
     # Try Gemini Vision structured extraction when enabled & available
     payload, gem_err = _try_gemini_vision_extract(
         geom.source_preview_png, geom.detected_dimensions, prefer_gemini=prefer_gemini
     )
-    if payload is not None and payload.matched_template:
-        geom.parser_mode = "gemini_vision"
-        if payload.part_name:
-            geom.part_name = payload.part_name
-        geom.reconstruction_warnings.extend(payload.ambiguity_notes)
+    if payload is not None:
+        # Auto-calibrate raw uncalibrated pixel sketches if Gemini read an explicit outer span/length
+        vision_ref = payload.length or payload.outer_diameter or payload.leg_a
+        if not geom.calibration.calibrated and vision_ref and vision_ref > 0 and geom.input_metadata.file_format in ("png", "jpg", "jpeg"):
+            recal = analyze_image_bytes(
+                primary_filename,
+                primary_bytes,
+                known_annotations=[
+                    DetectedDimension2D(
+                        dim_id="vision_span",
+                        label="Gemini Vision Outer Span",
+                        value_mm=float(vision_ref),
+                        raw_text=f"{vision_ref:g} mm",
+                        source="gemini_vision",
+                    )
+                ],
+                extrusion_depth_mm=extrusion_depth_mm or payload.thickness or payload.extrusion_depth,
+                mode="multiview",
+            )
+            recal.detected_views = geom.detected_views
+            recal.drawing_orientation = geom.drawing_orientation
+            geom = recal
 
-        try:
-            tpl = TemplateType(payload.matched_template)
-        except ValueError:
-            tpl = TemplateType.SKETCH_2D
+        if payload.matched_template:
+            geom.parser_mode = "gemini_vision"
+            if payload.part_name:
+                geom.part_name = payload.part_name
+            geom.reconstruction_warnings.extend(payload.ambiguity_notes)
 
-        if tpl != TemplateType.SKETCH_2D:
-            t_params = _payload_to_template_params(tpl, payload)
-            if extrusion_depth_mm and "thickness" not in t_params and "length" not in t_params:
-                if tpl in (TemplateType.RECTANGULAR_PLATE, TemplateType.MOUNTING_PLATE, TemplateType.CIRCULAR_FLANGE, TemplateType.L_BRACKET):
-                    t_params["thickness"] = extrusion_depth_mm
-            val = validate_parameters(tpl, t_params)
-            geom.matched_template = tpl
-            geom.template_parameters = t_params
-            geom.missing_parameters = val.missing_parameters
-            geom.valid_for_cad = val.is_valid
-            geom.overall_confidence = "high" if val.is_valid else "partial"
-            return geom
+            try:
+                tpl = TemplateType(payload.matched_template)
+            except ValueError:
+                tpl = TemplateType.SKETCH_2D
+
+            if tpl != TemplateType.SKETCH_2D:
+                t_params = _payload_to_template_params(tpl, payload)
+                if extrusion_depth_mm and "thickness" not in t_params and "length" not in t_params:
+                    if tpl in (TemplateType.RECTANGULAR_PLATE, TemplateType.MOUNTING_PLATE, TemplateType.CIRCULAR_FLANGE, TemplateType.L_BRACKET):
+                        t_params["thickness"] = extrusion_depth_mm
+                val = validate_parameters(tpl, t_params)
+                geom.matched_template = tpl
+                geom.template_parameters = t_params
+                geom.missing_parameters = val.missing_parameters
+                geom.valid_for_cad = val.is_valid
+                geom.overall_confidence = "high" if val.is_valid else "partial"
+                return geom
 
     if gem_err and prefer_gemini:
         geom.reconstruction_warnings.append(f"Gemini Vision fallback ({gem_err}); used deterministic reconstruction.")

@@ -203,6 +203,27 @@ def _build_primitive(prim: SolidPrimitiveSpec) -> Tuple[cq.Workplane, str]:
             wp = wp.translate((cx, cy, cz))
         return wp, prim.label or f"Swept Profile Ø{d:g} mm"
 
+    if kind == "c_channel":
+        L = float(prim.length or 60.0)
+        W = float(prim.width or 80.0)
+        H = float(prim.height or 50.0)
+        wt = float(prim.wall_thickness or 8.0)
+        if L <= wt + 2.0 or W <= 2 * wt + 2.0 or H <= 0 or wt <= 0:
+            raise ValueError("C-channel requires length > wall+2, width > 2*wall+2, height > 0, wall > 0.")
+        pts = [
+            (-L / 2.0, -W / 2.0),
+            (L / 2.0, -W / 2.0),
+            (L / 2.0, -W / 2.0 + wt),
+            (-L / 2.0 + wt, -W / 2.0 + wt),
+            (-L / 2.0 + wt, W / 2.0 - wt),
+            (L / 2.0, W / 2.0 - wt),
+            (L / 2.0, W / 2.0),
+            (-L / 2.0, W / 2.0),
+        ]
+        z_off = cz if prim.anchor == "z_bottom" else (cz - H / 2.0)
+        wp = cq.Workplane("XY").workplane(offset=z_off).center(cx, cy).polyline(pts).close().extrude(H)
+        return wp, prim.label or f"C-Channel {L:g}×{W:g}×H{H:g} mm (wall {wt:g} mm)"
+
     # ---------------- Mechanical Components (Simplified Geometry) ----------------
     if kind == "nut":
         af = float(prim.across_flats or prim.outer_diameter or 19.0)
@@ -214,13 +235,29 @@ def _build_primitive(prim: SolidPrimitiveSpec) -> Tuple[cq.Workplane, str]:
         wp = cq.Workplane("XY").polyline(pts).close().extrude(H)
         bore_cut = cq.Workplane("XY").workplane(offset=-1.0).circle(bore / 2.0).extrude(H + 2.0)
         wp = wp.cut(bore_cut)
+        if getattr(prim, "pitch_grooves", False) and H >= 4.0 and (af - bore) >= 4.0:
+            # Cut simplified concentric internal annular rings to indicate pitch bands without slow helical sweeps
+            ring_h = max(0.35, min(0.65, H / 12.0))
+            ring_d = min(0.45, (af - bore) * 0.08)
+            z_cursor = H * 0.2
+            while z_cursor < H * 0.8:
+                ring = (
+                    cq.Workplane("XY")
+                    .workplane(offset=z_cursor)
+                    .circle((bore / 2.0) + ring_d)
+                    .circle(max(0.2, (bore / 2.0) - 0.5))
+                    .extrude(ring_h)
+                )
+                wp = wp.cut(ring)
+                z_cursor += ring_h * 2.2
         cham_sz = min(0.8, H * 0.12, (af - bore) * 0.18)
         if cham_sz >= 0.15:
             try:
                 wp = wp.edges(">Z or <Z").chamfer(cham_sz)
             except Exception:
                 pass
-        return wp, prim.label or f"Simplified Hex Nut AF{af:g} / Bore Ø{bore:g} × H{H:g} mm"
+        lbl_suffix = " [with concentric pitch bands]" if getattr(prim, "pitch_grooves", False) else ""
+        return wp, prim.label or f"Simplified Hex Nut AF{af:g} / Bore Ø{bore:g} × H{H:g} mm{lbl_suffix}"
 
     if kind == "bolt":
         af = float(prim.across_flats or prim.head_diameter or 17.0)
@@ -527,16 +564,25 @@ def _apply_feature(solid: cq.Workplane, feat: CADFeatureSpec) -> Tuple[cq.Workpl
 
     if kind == "internal_cavity":
         wt = float(feat.wall_thickness or 0.0)
-        if wt <= 0 or span_x <= 2 * wt + 1.0 or span_y <= 2 * wt + 1.0 or total_h <= 2 * wt + 1.0:
-            raise ValueError("Internal cavity wall thickness leaves insufficient enclosed void.")
-        mid_x, mid_y, mid_z = 0.5 * (xmin + xmax), 0.5 * (ymin + ymax), 0.5 * (zmin + zmax)
-        cavity = (
-            cq.Workplane("XY")
-            .workplane(offset=mid_z - (total_h - 2 * wt) / 2.0)
-            .center(mid_x, mid_y)
-            .box(span_x - 2 * wt, span_y - 2 * wt, total_h - 2 * wt, centered=(True, True, False))
-        )
-        return solid.cut(cavity), feat.label or f"Internal Cavity (wall {wt:g} mm)"
+        ncav = max(1, int(getattr(feat, "cavity_count", None) or feat.count or 1))
+        if wt <= 0 or span_x <= (ncav + 1) * wt + ncav * 2.0 or span_y <= 2 * wt + 1.0 or total_h <= 2 * wt + 1.0:
+            raise ValueError("Internal cavity wall thickness leaves insufficient enclosed compartment void.")
+        mid_y, mid_z = 0.5 * (ymin + ymax), 0.5 * (zmin + zmax)
+        cav_h = total_h - 2 * wt
+        cav_y = span_y - 2 * wt
+        total_inner_x = span_x - (ncav + 1) * wt
+        each_x = total_inner_x / float(ncav)
+        out = solid
+        for i in range(ncav):
+            x_center = xmin + wt + each_x / 2.0 + i * (each_x + wt)
+            cav = (
+                cq.Workplane("XY")
+                .workplane(offset=mid_z - cav_h / 2.0)
+                .center(x_center, mid_y)
+                .box(each_x, cav_y, cav_h, centered=(True, True, False))
+            )
+            out = out.cut(cav)
+        return out, feat.label or f"{ncav}× Internal Cavity (wall {wt:g} mm)"
 
     if kind == "rib":
         L = float(feat.length or min(span_x * 0.7, 40.0))

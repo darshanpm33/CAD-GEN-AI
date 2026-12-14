@@ -38,6 +38,8 @@ class ScaleCalibration(BaseModel):
     calibration_method: Literal[
         "dxf_insunits",
         "reference_dimension",
+        "two_point_calibration",
+        "auto_annotation_dimension",
         "pixel_scale",
         "user_unit",
         "uncalibrated_px",
@@ -45,6 +47,11 @@ class ScaleCalibration(BaseModel):
     calibrated: bool = True
     reference_measured_raw: Optional[float] = None
     reference_target_mm: Optional[float] = None
+    raw_outer_width_px: Optional[float] = None
+    raw_outer_height_px: Optional[float] = None
+    point1_px: Optional[List[float]] = None
+    point2_px: Optional[List[float]] = None
+    two_point_distance_px: Optional[float] = None
 
 
 class Entity2D(BaseModel):
@@ -57,6 +64,7 @@ class Entity2D(BaseModel):
         "rectangle",
         "slot",
         "l_profile",
+        "c_profile",
         "polygon",
     ]
     points: List[List[float]] = Field(default_factory=list)
@@ -72,7 +80,7 @@ class Entity2D(BaseModel):
 
 class Profile2D(BaseModel):
     profile_id: str
-    shape_kind: Literal["rectangle", "circle", "l_profile", "polygon", "slot"] = "polygon"
+    shape_kind: Literal["rectangle", "circle", "l_profile", "c_profile", "polygon", "slot"] = "polygon"
     role: Literal["outer", "hole", "open_warning"] = "outer"
     outer_points: List[List[float]] = Field(default_factory=list)
     center: Optional[List[float]] = None
@@ -143,6 +151,8 @@ class StructuredGeometry2D(BaseModel):
     holes: List[HoleFeature2D] = Field(default_factory=list)
     detected_dimensions: List[DetectedDimension2D] = Field(default_factory=list)
     detected_views: List[ViewDetection2D] = Field(default_factory=list)
+    drawing_orientation: Literal["single_view", "multi_view", "unknown"] = "unknown"
+    calibration_guidance: str = ""
     extrusion: ExtrusionParameters = Field(default_factory=ExtrusionParameters)
     matched_template: Optional[TemplateType] = None
     template_parameters: Dict[str, Any] = Field(default_factory=dict)

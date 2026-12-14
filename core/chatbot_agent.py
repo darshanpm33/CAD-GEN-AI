@@ -296,6 +296,38 @@ def redo_revision(state: ChatbotConversationState) -> ChatTurnOutcome:
     return ChatTurnOutcome(state=state, assistant_reply=msg, intent="redo", parser_mode="deterministic_chat")
 
 
+def _explain_geometry_conflict_diagnostic(exc: Exception) -> str:
+    """Identify the failed CAD feature, violated geometric constraint, and safe corrective options."""
+    raw = str(exc)
+    lower = raw.lower()
+    if "blind hole" in lower or "pocket/slot depth" in lower:
+        return (
+            f"**Geometry Conflict Detected (Blind Cut Depth):** {raw}\n"
+            "- *Constraint:* A blind cut depth cannot equal or exceed the body thickness.\n"
+            "- *Suggested Action (no dimensions altered silently):* Either specify a smaller blind depth (`< part height`) "
+            "or explicitly request a **through-hole / through-slot** instead."
+        )
+    if "fillet" in lower:
+        return (
+            f"**Geometry Conflict Detected (Edge Fillet Radius):** {raw}\n"
+            "- *Constraint:* Adjacent edge faces are too narrow or intersect an internal pocket/hole for this radius.\n"
+            "- *Suggested Action:* Specify a smaller fillet radius, or target `vertical` / `top` outer edges separately."
+        )
+    if "chamfer" in lower:
+        return (
+            f"**Geometry Conflict Detected (Chamfer Bevel Size):** {raw}\n"
+            "- *Constraint:* Chamfer bevel equals or exceeds edge wall span.\n"
+            "- *Suggested Action:* Reduce chamfer size or apply to specific edges (`top` or `ends`)."
+        )
+    if "shell" in lower or "cavity" in lower:
+        return (
+            f"**Geometry Conflict Detected (Wall / Cavity Thickness):** {raw}\n"
+            "- *Constraint:* Wall thickness exceeds half of the enclosing span.\n"
+            "- *Suggested Action:* Reduce wall thickness or increase overall housing dimensions."
+        )
+    return f"CAD generation failed ({type(exc).__name__}: {raw[:180]})."
+
+
 def _synthesize_and_update(
     state: ChatbotConversationState,
     spec: ChatbotSpecSnapshot,
@@ -353,7 +385,8 @@ def _synthesize_and_update(
             include_mesh=True,
         )
     except Exception as exc:
-        err_str = f"CAD generation failed ({type(exc).__name__}: {str(exc)[:140]}). Previous valid CAD model is preserved."
+        diag = _explain_geometry_conflict_diagnostic(exc)
+        err_str = f"{diag}\n\nPrevious valid CAD model is preserved intact."
         state.generation_status = "error" if state.last_valid_model is None else "generated"
         state.append_message(
             ChatMessage(role="assistant", content=err_str, intent=intent, action_taken="error", parser_mode=parser_mode)
@@ -1196,7 +1229,25 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
 
     # Case B: Plate L x W x T with N holes (TEST 1 — e.g. "Create a plate 120 x 80 x 10 mm with four holes of 8 mm diameter")
     triple = _extract_dims_triple(text)
-    if any(k in lower for k in ("plate", "box", "block", "housing")) and triple is not None and not any(k in lower for k in ("edge offset", "margin")):
+    if (
+        any(k in lower for k in ("plate", "box", "block", "housing"))
+        and triple is not None
+        and not any(
+            k in lower
+            for k in (
+                "edge offset",
+                "margin",
+                "cavity",
+                "cavities",
+                "hollow",
+                "enclosure",
+                "c-shaped",
+                "c shaped",
+                "c-bracket",
+                "c-channel",
+            )
+        )
+    ):
         L, W, T = triple
         has_holes = "hole" in lower
         features: List[CADFeatureSpec] = []
@@ -1300,6 +1351,98 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
             parser_mode="deterministic_chat",
         )
 
+    # Case B2b: C-Shaped Component / C-Bracket / C-Channel
+    if any(k in lower for k in ("c-shaped", "c shaped", "c-bracket", "c bracket", "c-channel", "c channel")):
+        wt = _extract_value_near_keywords(text, [rf"(?:wall|thickness|thick)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+        if triple is None:
+            msg = "To create a C-shaped component without guessing dimensions, please provide overall **length × width × height (mm)** and **wall thickness (mm)**."
+            state.pending_clarifications = ["length × width × height (mm)", "wall thickness (mm)"]
+            state.generation_status = "awaiting_clarification"
+            state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+        L, W, H = triple
+        wall_val = wt if wt is not None else round(min(10.0, min(L, W) * 0.15), 2)
+        defs = {"wall_thickness": f"{wall_val:g} mm"} if wt is None else {}
+        cs = CustomCADSpec(
+            part_name="C-Shaped Channel Component",
+            primitives=[SolidPrimitiveSpec(primitive_id="c_body", kind="c_channel", length=L, width=W, height=H, wall_thickness=wall_val)],
+            explicit_requirements={"envelope": f"{L:g}×{W:g}×{H:g} mm"},
+            suggested_defaults=defs,
+        )
+        spec = ChatbotSpecSnapshot(part_name=cs.part_name, template=TemplateType.CUSTOM_CAD, template_parameters=custom_spec_to_model_params(cs), custom_spec=cs, explicit_requirements=cs.explicit_requirements, suggested_defaults=defs)
+        return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating C-shaped component `{L:g} × {W:g} × {H:g} mm` (wall `{wall_val:g} mm`).", proposed_changes=[f"Created C-channel {L:g}×{W:g}×{H:g} mm"], parser_mode="deterministic_chat")
+
+    # Case B2c: Multi-stage Stepped Shaft (3+ coaxial diameters)
+    if "stepped" in lower and "shaft" in lower:
+        stage_matches = list(
+            re.finditer(
+                rf"(?:[øØ]|diameter|dia)?\s*(?P<d>\d+(?:\.\d+)?)\s*(?P<u1>{_U})?\s*(?:diameter|dia)?\s*(?:x|×|for|by|,)?\s*(?:length|long)?\s*(?P<l>\d+(?:\.\d+)?)\s*(?P<u2>{_U})?",
+                lower,
+            )
+        )
+        # Look explicitly for labeled stage pairs like "40 mm for 50 mm, 30 mm for 60 mm, 20 mm for 40 mm"
+        pair_matches = list(
+            re.finditer(
+                rf"(?:ø|diameter\s*)?(?P<d>\d+(?:\.\d+)?)\s*(?P<u1>{_U})?\s*(?:for|by|x|×)\s*(?P<l>\d+(?:\.\d+)?)\s*(?P<u2>{_U})",
+                lower,
+            )
+        )
+        if len(pair_matches) >= 3:
+            prims_ms: List[SolidPrimitiveSpec] = []
+            cum_x = 0.0
+            for idx_s, pm in enumerate(pair_matches, 1):
+                dv = float(pm.group("d")) * _unit_multiplier(pm.group("u1") or pm.group("u2"))
+                lv = float(pm.group("l")) * _unit_multiplier(pm.group("u2") or pm.group("u1"))
+                prims_ms.append(
+                    SolidPrimitiveSpec(
+                        primitive_id=f"stage_{idx_s}",
+                        kind="cylinder",
+                        diameter=round(dv, 4),
+                        height=round(lv, 4),
+                        center=[round(cum_x, 4), 0.0, 0.0],
+                        anchor="z_bottom",
+                        axis="X",
+                        label=f"Stage {idx_s} Ø{dv:g} × {lv:g} mm",
+                    )
+                )
+                cum_x += lv
+            cs = CustomCADSpec(part_name=f"{len(prims_ms)}-Stage Stepped Shaft", primitives=prims_ms)
+            spec = ChatbotSpecSnapshot(part_name=cs.part_name, template=TemplateType.CUSTOM_CAD, template_parameters=custom_spec_to_model_params(cs), custom_spec=cs)
+            return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating a {len(prims_ms)}-stage coaxial stepped shaft (total length `{cum_x:g} mm`).", proposed_changes=[f"Created {len(prims_ms)}-stage stepped shaft"], parser_mode="deterministic_chat")
+
+    # Case B2d: Rectangular Housing with Internal Cavities
+    if "housing" in lower and any(k in lower for k in ("cavity", "cavities", "rectangular", "hollow")):
+        wt = _extract_value_near_keywords(text, [rf"(?:wall|thickness)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
+        m_cav = re.search(r"(\d+)\s*(?:internal\s*)?cavit", lower)
+        ncav = int(m_cav.group(1)) if m_cav else (2 if "cavities" in lower else 1)
+        if triple is None:
+            msg = "To build a rectangular housing with internal cavities, please provide outer **length × width × height (mm)** and **wall thickness (mm)**."
+            state.pending_clarifications = ["length × width × height (mm)", "wall thickness (mm)"]
+            state.generation_status = "awaiting_clarification"
+            state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+        L, W, H = triple
+        wall_val = wt if wt is not None else 4.0
+        defs = {"wall_thickness": "4 mm compartment wall"} if wt is None else {}
+        cs = CustomCADSpec(
+            part_name="Rectangular Housing with Internal Cavities",
+            primitives=[SolidPrimitiveSpec(primitive_id="housing_outer", kind="box", length=L, width=W, height=H)],
+            features=[CADFeatureSpec(feature_id="cavities_1", kind="internal_cavity", wall_thickness=wall_val, cavity_count=ncav)],
+            suggested_defaults=defs,
+        )
+        spec = ChatbotSpecSnapshot(part_name=cs.part_name, template=TemplateType.CUSTOM_CAD, template_parameters=custom_spec_to_model_params(cs), custom_spec=cs, suggested_defaults=defs)
+        return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating rectangular housing `{L:g}×{W:g}×{H:g} mm` with `{ncav}` internal compartment(s) (wall `{wall_val:g} mm`).", proposed_changes=[f"Created rectangular housing ({ncav} cavities)"], parser_mode="deterministic_chat")
+
+    # Case B2e: Multi-Component Mechanical Assembly (compound bodies)
+    if "assembly" in lower and ("multiple" in lower or "component" in lower):
+        # Clarify unless explicit component envelope dims are specified
+        if triple is None:
+            msg = "Please specify dimensions for the assembly components (for example: *'Create an assembly with plate 120 x 80 x 10 mm and cylindrical post diameter 30 mm height 50 mm'*)."
+            state.pending_clarifications = ["component dimensions (mm)"]
+            state.generation_status = "awaiting_clarification"
+            state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+            return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+
     # Case B3: Standalone Hexagonal / Triangular Prism or Enclosure / Simplified Mechanical Components
     if "hexagonal prism" in lower or "hex prism" in lower:
         af = _extract_value_near_keywords(
@@ -1320,7 +1463,7 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
         spec = ChatbotSpecSnapshot(part_name=cs.part_name, template=TemplateType.CUSTOM_CAD, template_parameters=custom_spec_to_model_params(cs), custom_spec=cs)
         return _synthesize_and_update(state, spec, text, intent="new_design", reply_prefix=f"Creating hexagonal prism (`AF {af:g} mm × H {h:g} mm`).", proposed_changes=[f"Created hexagonal prism AF{af:g}×{h:g}"], parser_mode="deterministic_chat")
 
-    if any(k in lower for k in ("hex nut", "nut ", "washer", "spur gear", "gear ", "pulley", "bearing", "spacer", "bushing", "enclosure box", "enclosure")):
+    if any(k in lower for k in ("hex nut", "nut ", "washer", "spur gear", "gear ", "pulley", "bearing", "spacer", "bushing", "enclosure box", "enclosure")) or re.search(r"\bnut\b", lower):
         from core.feature_registry import make_custom_spec_with_primitive
 
         comp_kind = None
@@ -1346,6 +1489,21 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
             bore = _extract_value_near_keywords(text, [rf"(?:bore|inner\s*diameter|id|hole)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
             hh = _extract_value_near_keywords(text, [rf"(?:height|thickness|width|length)\s*(?:of|is|=|:)?\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{_U})?"])
             m_teeth = re.search(r"(\d+)\s*teeth", lower)
+            m_metric = re.search(r"\bM(\d+(?:\.\d+)?)\b", text, re.IGNORECASE)
+            iso_nut_map = {6.0: (10.0, 5.0, 5.2), 8.0: (13.0, 6.75, 6.8), 10.0: (16.0, 8.5, 8.4), 12.0: (18.0, 10.25, 10.8), 16.0: (24.0, 14.0, 14.8), 20.0: (30.0, 17.5, 18.0)}
+            wants_thread = any(k in lower for k in ("thread", "tapped", "pitch"))
+            if comp_kind == "nut" and m_metric is None and od is None and bore is None and wants_thread:
+                msg = "Please specify the metric thread size (e.g., `M8`, `M10`, `M12`) or explicit `across flats` and `bore diameter` in mm for the threaded nut."
+                state.pending_clarifications = ["metric thread size (e.g. M10) or bore/AF (mm)"]
+                state.generation_status = "awaiting_clarification"
+                state.append_message(ChatMessage(role="assistant", content=msg, intent="new_design", action_taken="clarification"))
+                return ChatTurnOutcome(state=state, assistant_reply=msg, intent="new_design", clarification_needed=True, parser_mode="deterministic_chat")
+            if comp_kind == "nut" and m_metric is not None:
+                msz = float(m_metric.group(1))
+                af_iso, tap_iso, h_iso = iso_nut_map.get(msz, (round(msz * 1.6, 1), round(msz * 0.85, 2), round(msz * 0.85, 1)))
+                vals.setdefault("across_flats", af_iso)
+                vals.setdefault("bore_diameter", tap_iso)
+                vals.setdefault("height", h_iso)
             if od is not None:
                 vals["across_flats" if comp_kind == "nut" else "outer_diameter"] = od
             if bore is not None:
@@ -1357,6 +1515,9 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
             if triple is not None and comp_kind == "enclosure":
                 vals["length"], vals["width"], vals["height"] = triple
             cs = make_custom_spec_with_primitive(comp_kind, vals)
+            if comp_kind == "nut" and wants_thread:
+                cs.primitives[0].pitch_grooves = True
+                cs.standards_note = "Simplified concentric internal thread pitch rings (non-helical; NOT ISO thread gauge certified)."
             spec = ChatbotSpecSnapshot(
                 part_name=cs.part_name,
                 template=TemplateType.CUSTOM_CAD,
@@ -1416,14 +1577,11 @@ def _build_deterministic_new_design(state: ChatbotConversationState, text: str) 
 def _try_gemini_chat(
     state: ChatbotConversationState, user_text: str, material: str
 ) -> Tuple[Optional[_GeminiChatActionPayload], Optional[str]]:
-    rl = GEMINI_RATE_LIMITER.check_and_record("gemini:chat", max_requests=30, window_seconds=60)
-    if not rl.allowed:
-        return None, f"Gemini rate guard triggered ({rl.retry_after_seconds}s)."
+    from core.gemini_gateway import invoke_gemini_structured
+
     client = _get_gemini_client()
     if client is None:
         return None, "GEMINI_API_KEY not configured."
-
-    from google.genai import types  # type: ignore
 
     recent_turns = [{"role": m.role, "content": m.content[:350]} for m in state.messages[-8:]]
     cur_state_ctx = {
@@ -1444,27 +1602,17 @@ def _try_gemini_chat(
         f"NEW USER MESSAGE:\n{user_text}"
     )
 
-    last_err: Optional[str] = None
-    for model_name in _get_gemini_models():
-        try:
-            resp = client.models.generate_content(
-                model=model_name,
-                contents=prompt_body,
-                config=types.GenerateContentConfig(
-                    system_instruction=_CHAT_SYSTEM_PROMPT,
-                    response_mime_type="application/json",
-                    response_schema=_GeminiChatActionPayload,
-                    temperature=0.0,
-                ),
-            )
-            payload = _GeminiChatActionPayload.model_validate_json(resp.text or "{}")
-            return payload, None
-        except Exception as exc:
-            last_err = _sanitize_error_reason(exc)
-            if "NOT_FOUND" in last_err or "404" in last_err:
-                continue
-            break
-    return None, last_err
+    payload, err_msg, _ = invoke_gemini_structured(
+        operation="chatbot_turn",
+        contents=prompt_body,
+        system_instruction=_CHAT_SYSTEM_PROMPT,
+        response_schema=_GeminiChatActionPayload,
+        client=client,
+        models=_get_gemini_models(),
+        rate_limit_key="gemini:chat",
+        max_requests_per_min=35,
+    )
+    return payload, err_msg
 
 
 def stream_explanation_with_gemini(state: ChatbotConversationState, user_text: str, material: str) -> Optional[Iterable[str]]:

@@ -28,6 +28,7 @@ class SolidPrimitiveSpec(BaseModel):
         "sphere",
         "hexagonal_prism",
         "triangular_prism",
+        "c_channel",
         "extruded_polygon",
         "circular_profile",
         "extruded_profile",
@@ -77,6 +78,7 @@ class SolidPrimitiveSpec(BaseModel):
     module: Optional[float] = None
     groove_width: Optional[float] = None
     groove_depth: Optional[float] = None
+    pitch_grooves: bool = False
     # Revolve / Loft / Sweep metadata
     revolve_angle_deg: float = 360.0
     loft_sections: List[Dict[str, Any]] = Field(default_factory=list)
@@ -146,6 +148,7 @@ class CADFeatureSpec(BaseModel):
     # Fillet / chamfer parameters
     radius: Optional[float] = None
     size: Optional[float] = None
+    cavity_count: Optional[int] = None
     edge_scope: Literal["all", "all_outer", "vertical", "top", "bottom", "ends"] = "top"
     label: str = ""
 

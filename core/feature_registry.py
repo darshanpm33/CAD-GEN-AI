@@ -142,6 +142,20 @@ FEATURE_REGISTRY: Dict[str, FeatureDefinition] = {
             FeatureParamMeta("height", "Extrusion Height", "float", default=25.0),
         ),
     ),
+    "c_channel": FeatureDefinition(
+        feature_id="c_channel",
+        category="Basic 3D Geometry",
+        display_name="C-Shaped Channel / C-Bracket",
+        operation_role="primitive",
+        dependency_stage=10,
+        description="Structural C-shaped open channel section with uniform wall thickness.",
+        params=(
+            FeatureParamMeta("length", "Flange Span / Depth (X)", "float", default=60.0),
+            FeatureParamMeta("width", "Web Width (Y)", "float", default=80.0),
+            FeatureParamMeta("height", "Extrusion Height (Z)", "float", default=50.0),
+            FeatureParamMeta("wall_thickness", "Wall Thickness", "float", default=8.0),
+        ),
+    ),
     "extruded_polygon": FeatureDefinition(
         feature_id="extruded_polygon",
         category="Basic 3D Geometry",

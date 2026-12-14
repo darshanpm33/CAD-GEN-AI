@@ -607,6 +607,17 @@ def _check_geometric_feasibility(
                             message="Enclosure dimensions leave insufficient cavity for wall thickness.",
                         )
                     )
+            elif p.kind == "c_channel":
+                wt = float(p.wall_thickness or 0.0)
+                L, W, H = float(p.length or 0.0), float(p.width or 0.0), float(p.height or 0.0)
+                if wt <= 0 or L <= wt + 2.0 or W <= 2 * wt + 2.0 or H <= 0:
+                    issues.append(
+                        ValidationIssue(
+                            parameter=f"{p.primitive_id}.wall_thickness",
+                            code="invalid_c_channel",
+                            message="C-channel requires length > wall+2, width > 2*wall+2, and positive height/wall.",
+                        )
+                    )
         for f in spec.features:
             if not f.enabled:
                 continue

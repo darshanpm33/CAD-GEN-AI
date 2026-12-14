@@ -147,6 +147,10 @@ def _classify_polygon_shape(pts: List[List[float]], circularity_hint: Optional[f
         angles_ok = _all_angles_near_90(cleaned, tol_deg=12.0)
         if angles_ok:
             return "l_profile"
+    if n == 8:
+        angles_ok = _all_angles_near_90(cleaned, tol_deg=12.0)
+        if angles_ok:
+            return "c_profile"
     return "polygon"
 
 
@@ -753,6 +757,9 @@ def analyze_image_bytes(
     reference_target_mm: Optional[float] = None,
     extrusion_depth_mm: Optional[float] = None,
     mode: str = "sketch",
+    point1_px: Optional[List[float]] = None,
+    point2_px: Optional[List[float]] = None,
+    known_annotations: Optional[List[DetectedDimension2D]] = None,
 ) -> StructuredGeometry2D:
     """Analyze PNG/JPG/JPEG image using OpenCV contour extraction + strict calibration rules."""
     import cv2
@@ -868,11 +875,7 @@ def analyze_image_bytes(
         else:
             warnings.append("No detectable 2D geometry or closed contours found in the uploaded image.")
 
-    # Pixel-to-mm calibration (NEVER guess real-world scale silently!)
-    calibrated = False
-    calib_method = "uncalibrated_px"
-    scale_factor = 1.0
-    ref_raw: Optional[float] = None
+    # Compute raw outer pixel bounds (in original upload resolution pixels) before calibration
     all_raw_pts = [p for loop in raw_loops for p in loop["pts"]]
     for loop in raw_loops:
         if loop.get("center") and loop.get("radius"):
@@ -880,19 +883,53 @@ def analyze_image_bytes(
             r = loop["radius"]
             all_raw_pts.extend([[cx - r, cy - r], [cx + r, cy + r]])
 
-    if reference_target_mm is not None and reference_target_mm > 0 and all_raw_pts:
+    raw_w_px = 0.0
+    raw_h_px = 0.0
+    raw_span_resized = 0.0
+    if all_raw_pts:
         xs = [p[0] for p in all_raw_pts]
         ys = [p[1] for p in all_raw_pts]
-        raw_span = max(max(xs) - min(xs), max(ys) - min(ys))
-        if raw_span > 1e-6:
-            ref_raw = round(raw_span, 4)
-            scale_factor = float(reference_target_mm) / raw_span
+        raw_w_px = round((max(xs) - min(xs)) / resize_ratio, 2)
+        raw_h_px = round((max(ys) - min(ys)) / resize_ratio, 2)
+        raw_span_resized = max(max(xs) - min(xs), max(ys) - min(ys))
+
+    # Pixel-to-mm calibration (NEVER invent scale without explicit span, scale, 2-point ref, or verified annotation)
+    calibrated = False
+    calib_method = "uncalibrated_px"
+    scale_factor = 1.0
+    ref_raw: Optional[float] = None
+    two_pt_dist_px: Optional[float] = None
+
+    if point1_px and point2_px and reference_target_mm is not None and reference_target_mm > 0:
+        dx_p = float(point2_px[0]) - float(point1_px[0])
+        dy_p = float(point2_px[1]) - float(point1_px[1])
+        two_pt_dist_orig = math.hypot(dx_p, dy_p)
+        if two_pt_dist_orig > 1.0:
+            two_pt_dist_px = round(two_pt_dist_orig, 4)
+            mm_px_orig = float(reference_target_mm) / two_pt_dist_orig
+            scale_factor = mm_px_orig / resize_ratio
+            ref_raw = two_pt_dist_px
             calibrated = True
-            calib_method = "reference_dimension"
+            calib_method = "two_point_calibration"
+    elif reference_target_mm is not None and reference_target_mm > 0 and raw_span_resized > 1e-6:
+        ref_raw = round(raw_span_resized / resize_ratio, 4)
+        scale_factor = float(reference_target_mm) / raw_span_resized
+        calibrated = True
+        calib_method = "reference_dimension"
     elif mm_per_px is not None and mm_per_px > 0:
         scale_factor = float(mm_per_px) / resize_ratio
         calibrated = True
         calib_method = "pixel_scale"
+    elif known_annotations and raw_span_resized > 1e-6:
+        # Use largest high-confidence linear dimension annotation as tentative auto-scale reference
+        lin_vals = [float(d.value_mm) for d in known_annotations if d.value_mm > 0 and "Diameter" not in d.label]
+        best_span = max(lin_vals) if lin_vals else max((float(d.value_mm) for d in known_annotations if d.value_mm > 0), default=0.0)
+        if best_span > 0:
+            ref_raw = round(raw_span_resized / resize_ratio, 4)
+            scale_factor = best_span / raw_span_resized
+            reference_target_mm = round(best_span, 4)
+            calibrated = True
+            calib_method = "auto_annotation_dimension"
 
     for loop in raw_loops:
         loop["pts"] = [[p[0] * scale_factor, p[1] * scale_factor] for p in loop["pts"]]
@@ -913,11 +950,21 @@ def analyze_image_bytes(
     missing: List[str] = []
     if not any(p.role == "outer" and p.closed for p in profiles):
         missing.append("closed_outer_profile")
+    calib_hint = ""
     if not calibrated:
         missing.append("scale_calibration")
-        warnings.append(
-            "Image pixel dimensions are uncalibrated. Supply Reference Span (mm) or mm/px scale before 3D generation."
+        span_desc = f"{raw_w_px:.1f} × {raw_h_px:.1f} px" if raw_w_px > 0 else "unknown px"
+        calib_hint = (
+            f"Image resolution: {w0}×{h0} px | Detected outer contour span: {span_desc}. "
+            "No embedded CAD unit scale was found — calibrate below using (1) Reference Span (mm), "
+            "(2) Manual mm/px scale, or (3) Two-Point Drawing Calibration."
         )
+        warnings.append(
+            "Image pixel dimensions are uncalibrated. Supply Reference Span (mm), two-point calibration, or mm/px scale before 3D generation."
+        )
+    else:
+        mm_px_eff = round(scale_factor * resize_ratio, 6)
+        calib_hint = f"Calibrated via {calib_method} ({mm_px_eff:g} mm/px | raw contour {raw_w_px:.1f}×{raw_h_px:.1f} px)."
     if extrusion_depth_mm is None or extrusion_depth_mm <= 0:
         missing.append("extrusion_depth")
 
@@ -938,15 +985,23 @@ def analyze_image_bytes(
         ),
         calibration=ScaleCalibration(
             source_unit="mm" if calibrated else "px",
-            scale_factor_mm_per_unit=round(scale_factor, 6),
+            scale_factor_mm_per_unit=round(scale_factor * resize_ratio, 6),
             calibration_method=calib_method,  # type: ignore[arg-type]
             calibrated=calibrated,
             reference_measured_raw=ref_raw,
             reference_target_mm=reference_target_mm,
+            raw_outer_width_px=raw_w_px or None,
+            raw_outer_height_px=raw_h_px or None,
+            point1_px=point1_px,
+            point2_px=point2_px,
+            two_point_distance_px=two_pt_dist_px,
         ),
+        calibration_guidance=calib_hint,
+        drawing_orientation="single_view" if raw_loops else "unknown",
         entities=entities,
         profiles=profiles,
         holes=holes,
+        detected_dimensions=list(known_annotations or []),
         extrusion=ExtrusionParameters(extrusion_depth_mm=extrusion_depth_mm),
         missing_parameters=missing,
         reconstruction_warnings=warnings,
@@ -1144,6 +1199,8 @@ def analyze_2d_upload(
     reference_target_mm: Optional[float] = None,
     extrusion_depth_mm: Optional[float] = None,
     mode: str = "sketch",
+    point1_px: Optional[List[float]] = None,
+    point2_px: Optional[List[float]] = None,
 ) -> StructuredGeometry2D:
     """Dispatch uploaded 2D file (DXF, PNG, JPG, JPEG, PDF) to its validated analyzer."""
     from core.cad_engine import cad_execution_slot
@@ -1175,4 +1232,6 @@ def analyze_2d_upload(
             reference_target_mm=reference_target_mm,
             extrusion_depth_mm=extrusion_depth_mm,
             mode=mode,
+            point1_px=point1_px,
+            point2_px=point2_px,
         )

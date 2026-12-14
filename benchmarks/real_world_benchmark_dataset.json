@@ -1,0 +1,1677 @@
+{
+  "total_cases": 100,
+  "cases": [
+    {
+      "id": "RW_001",
+      "bucket": "simple_20",
+      "kind": "shaft",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a cylindrical shaft with length 100 mm and diameter 20 mm"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_002",
+      "bucket": "simple_20",
+      "kind": "shaft",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a cylindrical shaft diameter 35 mm and length 140 mm"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_003",
+      "bucket": "simple_20",
+      "kind": "rect_plate",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular plate 100 x 60 x 10 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_004",
+      "bucket": "simple_20",
+      "kind": "rect_plate",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular plate length 150 mm width 90 mm thickness 12 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_005",
+      "bucket": "simple_20",
+      "kind": "cube",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a 25 mm cube"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_006",
+      "bucket": "simple_20",
+      "kind": "cube",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a 40 mm cube"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_007",
+      "bucket": "simple_20",
+      "kind": "cone",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a cone bottom diameter 40 mm top diameter 15 mm height 50 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_008",
+      "bucket": "simple_20",
+      "kind": "sphere",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a sphere diameter 30 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_009",
+      "bucket": "simple_20",
+      "kind": "sphere",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a sphere diameter 48 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_010",
+      "bucket": "simple_20",
+      "kind": "hex_prism",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a hexagonal prism 30 mm across flats height 20 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_011",
+      "bucket": "simple_20",
+      "kind": "washer",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a washer OD 24 mm ID 10.5 mm thickness 2.5 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_012",
+      "bucket": "simple_20",
+      "kind": "washer",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a washer OD 32 mm ID 14 mm thickness 3 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_013",
+      "bucket": "simple_20",
+      "kind": "spacer",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a spacer OD 18 mm ID 8 mm length 25 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_014",
+      "bucket": "simple_20",
+      "kind": "spacer",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a spacer OD 22 mm ID 10 mm length 35 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_015",
+      "bucket": "simple_20",
+      "kind": "bush",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a bushing OD 28 mm bore 16 mm height 30 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_016",
+      "bucket": "simple_20",
+      "kind": "bush",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a bushing OD 34 mm bore 20 mm height 40 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_017",
+      "bucket": "simple_20",
+      "kind": "shaft_in",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a cylindrical shaft 4 inches long and 1 inch diameter"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_018",
+      "bucket": "simple_20",
+      "kind": "plate_cm",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular plate 12 cm by 8 cm by 1 cm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_019",
+      "bucket": "simple_20",
+      "kind": "cube_55",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a 55 mm cube"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_020",
+      "bucket": "simple_20",
+      "kind": "shaft_rev",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a cylindrical shaft radius 15 mm length 90 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_021",
+      "bucket": "intermediate_20",
+      "kind": "mount_plate",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a mounting plate 120 x 80 x 10 mm with 4 holes of 8 mm diameter edge offset x 15 mm edge offset y 15 mm"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_022",
+      "bucket": "intermediate_20",
+      "kind": "mount_plate",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a mounting plate 160 x 100 x 12 mm with 4 corner holes of 10 mm diameter edge offset x 20 mm edge offset y 20 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_023",
+      "bucket": "intermediate_20",
+      "kind": "l_bracket",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an L-bracket leg a 70 mm leg b 55 mm width 40 mm thickness 8 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_024",
+      "bucket": "intermediate_20",
+      "kind": "l_bracket_holes",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an L-bracket leg a 80 mm leg b 60 mm width 45 mm thickness 10 mm with holes of diameter 8 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_025",
+      "bucket": "intermediate_20",
+      "kind": "stepped_shaft_2",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a stepped shaft stage 1 length 60 mm diameter 30 mm stage 2 length 40 mm diameter 20 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_026",
+      "bucket": "intermediate_20",
+      "kind": "flange",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a circular flange outer diameter 110 mm bore diameter 30 mm thickness 12 mm bolt circle diameter 80 mm with 6 holes diameter 8 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_027",
+      "bucket": "intermediate_20",
+      "kind": "c_channel",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a C-shaped bracket 60 x 80 x 50 mm wall 8 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_028",
+      "bucket": "intermediate_20",
+      "kind": "c_channel",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a C-channel component 80 x 100 x 60 mm wall thickness 10 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_029",
+      "bucket": "intermediate_20",
+      "kind": "nut_m10",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an M10 nut with internal threading"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_030",
+      "bucket": "intermediate_20",
+      "kind": "nut_m12",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an M12 hex nut with internal threading"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_031",
+      "bucket": "intermediate_20",
+      "kind": "nut_m16",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an M16 nut with internal threading"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_032",
+      "bucket": "intermediate_20",
+      "kind": "bolt_m10",
+      "spec": {
+        "runner": "registry",
+        "primitive": "bolt",
+        "params": {}
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_033",
+      "bucket": "intermediate_20",
+      "kind": "pulley",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a pulley OD 80 mm bore 20 mm width 24 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_034",
+      "bucket": "intermediate_20",
+      "kind": "gear_18",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a spur gear 18 teeth bore 10 mm height 12 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_035",
+      "bucket": "intermediate_20",
+      "kind": "gear_24",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a spur gear 24 teeth bore 14 mm height 15 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_036",
+      "bucket": "intermediate_20",
+      "kind": "bearing",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a bearing OD 52 mm bore 25 mm width 15 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_037",
+      "bucket": "intermediate_20",
+      "kind": "enclosure",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create an enclosure box 110 x 75 x 40 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_038",
+      "bucket": "intermediate_20",
+      "kind": "plate_holes_chat",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a plate 120 x 80 x 10 mm with four holes of 8 mm diameter"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_039",
+      "bucket": "intermediate_20",
+      "kind": "housing_single",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular housing 100 x 70 x 45 mm wall 5 mm with 1 internal cavity"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_040",
+      "bucket": "intermediate_20",
+      "kind": "coupling",
+      "spec": {
+        "runner": "registry",
+        "primitive": "coupling",
+        "params": {}
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_041",
+      "bucket": "complex_20",
+      "kind": "chat_sequence",
+      "spec": {
+        "runner": "chat_sequence",
+        "turns": [
+          "Create a 30 mm cube.",
+          "Apply a 3 mm fillet to all edges.",
+          "Add a 5 mm central through-hole.",
+          "Add a 10 x 5 mm rectangular pocket on the top face.",
+          "Change the cube height to 40 mm."
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_042",
+      "bucket": "complex_20",
+      "kind": "chat",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a stepped shaft diameter 45 mm for 50 mm, diameter 32 mm for 60 mm, and diameter 22 mm for 40 mm"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_043",
+      "bucket": "complex_20",
+      "kind": "chat",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a stepped shaft diameter 50 mm for 45 mm, diameter 40 mm for 55 mm, diameter 30 mm for 40 mm, diameter 20 mm for 30 mm"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_044",
+      "bucket": "complex_20",
+      "kind": "chat",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular housing 140 x 90 x 50 mm with wall 5 mm and 2 internal cavities"
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_045",
+      "bucket": "complex_20",
+      "kind": "chat",
+      "spec": {
+        "runner": "chat",
+        "prompt": "Create a rectangular housing 180 x 90 x 55 mm with wall 4 mm and 3 internal cavities"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_046",
+      "bucket": "complex_20",
+      "kind": "FlangedBoxSupportAssembly",
+      "spec": {
+        "runner": "composite",
+        "name": "FlangedBoxSupportAssembly",
+        "primitives": [
+          {
+            "primitive_id": "base",
+            "kind": "box",
+            "operation": "union",
+            "length": 120,
+            "width": 80,
+            "height": 12
+          },
+          {
+            "primitive_id": "collar",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 45,
+            "height": 28,
+            "center": [
+              0,
+              0,
+              12
+            ]
+          },
+          {
+            "primitive_id": "top_ring",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 58,
+            "height": 8,
+            "center": [
+              0,
+              0,
+              40
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "center_bore",
+            "kind": "through_hole",
+            "diameter": 20
+          },
+          {
+            "feature_id": "corner_holes",
+            "kind": "linear_hole_pattern",
+            "count": 4,
+            "diameter": 8,
+            "edge_offset_x": 15,
+            "edge_offset_y": 15
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_047",
+      "bucket": "complex_20",
+      "kind": "CChannelBracketWithHolesAndRib",
+      "spec": {
+        "runner": "composite",
+        "name": "CChannelBracketWithHolesAndRib",
+        "primitives": [
+          {
+            "primitive_id": "c1",
+            "kind": "c_channel",
+            "operation": "union",
+            "length": 70,
+            "width": 90,
+            "height": 50,
+            "wall_thickness": 8
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "slot_top",
+            "kind": "slot",
+            "length": 24,
+            "width": 8,
+            "center": [
+              0,
+              0
+            ]
+          },
+          {
+            "feature_id": "fil",
+            "kind": "fillet",
+            "radius": 2.0,
+            "edge_scope": "vertical"
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_048",
+      "bucket": "complex_20",
+      "kind": "NestedPocketPlateCounterbore",
+      "spec": {
+        "runner": "composite",
+        "name": "NestedPocketPlateCounterbore",
+        "primitives": [
+          {
+            "primitive_id": "p",
+            "kind": "box",
+            "operation": "union",
+            "length": 110,
+            "width": 80,
+            "height": 25
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "pocket_outer",
+            "kind": "rectangular_pocket",
+            "length": 50,
+            "width": 35,
+            "depth": 5
+          },
+          {
+            "feature_id": "cb1",
+            "kind": "counterbore_hole",
+            "diameter": 6.6,
+            "counterbore_diameter": 11,
+            "counterbore_depth": 6.5,
+            "center": [
+              38,
+              0
+            ]
+          },
+          {
+            "feature_id": "cb2",
+            "kind": "counterbore_hole",
+            "diameter": 6.6,
+            "counterbore_diameter": 11,
+            "counterbore_depth": 6.5,
+            "center": [
+              -38,
+              0
+            ]
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_049",
+      "bucket": "complex_20",
+      "kind": "CountersunkManifoldBlock",
+      "spec": {
+        "runner": "composite",
+        "name": "CountersunkManifoldBlock",
+        "primitives": [
+          {
+            "primitive_id": "blk",
+            "kind": "box",
+            "operation": "union",
+            "length": 90,
+            "width": 70,
+            "height": 30
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "cs1",
+            "kind": "countersink_hole",
+            "diameter": 6.6,
+            "countersink_diameter": 12.6,
+            "center": [
+              -25,
+              0
+            ]
+          },
+          {
+            "feature_id": "cs2",
+            "kind": "countersink_hole",
+            "diameter": 6.6,
+            "countersink_diameter": 12.6,
+            "center": [
+              25,
+              0
+            ]
+          },
+          {
+            "feature_id": "blind_center",
+            "kind": "blind_hole",
+            "diameter": 14,
+            "depth": 18,
+            "center": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_050",
+      "bucket": "complex_20",
+      "kind": "ShaftWithKeywayAndGroove",
+      "spec": {
+        "runner": "composite",
+        "name": "ShaftWithKeywayAndGroove",
+        "primitives": [
+          {
+            "primitive_id": "sh",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 45,
+            "height": 70
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "kw",
+            "kind": "keyway",
+            "keyway_width": 8,
+            "keyway_depth": 4,
+            "keyway_length": 30
+          },
+          {
+            "feature_id": "gr",
+            "kind": "groove",
+            "diameter": 30,
+            "width": 3,
+            "depth": 2
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_051",
+      "bucket": "complex_20",
+      "kind": "MirroredHalfAssembly",
+      "spec": {
+        "runner": "composite",
+        "name": "MirroredHalfAssembly",
+        "primitives": [
+          {
+            "primitive_id": "half",
+            "kind": "box",
+            "operation": "union",
+            "length": 35,
+            "width": 40,
+            "height": 20,
+            "center": [
+              17.5,
+              0,
+              0
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "m_yz",
+            "kind": "mirror",
+            "mirror_plane": "YZ"
+          },
+          {
+            "feature_id": "pcd_h",
+            "kind": "circular_hole_pattern",
+            "count": 6,
+            "diameter": 5,
+            "pcd": 26
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_052",
+      "bucket": "complex_20",
+      "kind": "MultiBodyPlatePipeTower",
+      "spec": {
+        "runner": "composite",
+        "name": "MultiBodyPlatePipeTower",
+        "primitives": [
+          {
+            "primitive_id": "p",
+            "kind": "box",
+            "operation": "union",
+            "length": 100,
+            "width": 80,
+            "height": 10
+          },
+          {
+            "primitive_id": "sw",
+            "kind": "sweep",
+            "operation": "union",
+            "diameter": 12,
+            "length": 30,
+            "height": 35,
+            "center": [
+              -15,
+              0,
+              10
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "h4",
+            "kind": "linear_hole_pattern",
+            "count": 4,
+            "diameter": 6,
+            "edge_offset_x": 12,
+            "edge_offset_y": 12
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_053",
+      "bucket": "complex_20",
+      "kind": "LoftedAdapterFlange",
+      "spec": {
+        "runner": "composite",
+        "name": "LoftedAdapterFlange",
+        "primitives": [
+          {
+            "primitive_id": "base",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 90,
+            "height": 10
+          },
+          {
+            "primitive_id": "loft1",
+            "kind": "loft",
+            "operation": "union",
+            "bottom_diameter": 60,
+            "top_diameter": 34,
+            "height": 35,
+            "center": [
+              0,
+              0,
+              10
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "bore",
+            "kind": "through_hole",
+            "diameter": 20
+          },
+          {
+            "feature_id": "pcd6",
+            "kind": "circular_hole_pattern",
+            "count": 6,
+            "diameter": 8,
+            "pcd": 74
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_054",
+      "bucket": "complex_20",
+      "kind": "ShelledElectronicsEnclosureWithHoles",
+      "spec": {
+        "runner": "composite",
+        "name": "ShelledElectronicsEnclosureWithHoles",
+        "primitives": [
+          {
+            "primitive_id": "b",
+            "kind": "box",
+            "operation": "union",
+            "length": 110,
+            "width": 75,
+            "height": 38
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "sh",
+            "kind": "shell",
+            "wall_thickness": 3.0,
+            "face_scope": "top"
+          },
+          {
+            "feature_id": "mount_side",
+            "kind": "through_hole",
+            "diameter": 8.0,
+            "center": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_055",
+      "bucket": "complex_20",
+      "kind": "BooleanIntersectedHub",
+      "spec": {
+        "runner": "composite",
+        "name": "BooleanIntersectedHub",
+        "primitives": [
+          {
+            "primitive_id": "b",
+            "kind": "box",
+            "operation": "union",
+            "length": 50,
+            "width": 50,
+            "height": 30
+          },
+          {
+            "primitive_id": "c",
+            "kind": "cylinder",
+            "operation": "intersect",
+            "diameter": 56,
+            "height": 30
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "h",
+            "kind": "through_hole",
+            "diameter": 16
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_056",
+      "bucket": "complex_20",
+      "kind": "RibbedStiffenerBase",
+      "spec": {
+        "runner": "composite",
+        "name": "RibbedStiffenerBase",
+        "primitives": [
+          {
+            "primitive_id": "b",
+            "kind": "box",
+            "operation": "union",
+            "length": 100,
+            "width": 60,
+            "height": 12
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "rib1",
+            "kind": "rib",
+            "length": 70,
+            "width": 6,
+            "height": 18
+          },
+          {
+            "feature_id": "h2",
+            "kind": "linear_hole_pattern",
+            "count": 2,
+            "diameter": 8,
+            "edge_offset_x": 15,
+            "edge_offset_y": 30
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_057",
+      "bucket": "complex_20",
+      "kind": "MultiPatternGridPlate",
+      "spec": {
+        "runner": "composite",
+        "name": "MultiPatternGridPlate",
+        "primitives": [
+          {
+            "primitive_id": "b",
+            "kind": "box",
+            "operation": "union",
+            "length": 140,
+            "width": 100,
+            "height": 14
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "grid",
+            "kind": "linear_hole_pattern",
+            "diameter": 6,
+            "count_x": 4,
+            "count_y": 3,
+            "spacing_x": 28,
+            "spacing_y": 24
+          },
+          {
+            "feature_id": "f_vert",
+            "kind": "fillet",
+            "radius": 6,
+            "edge_scope": "vertical"
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_058",
+      "bucket": "complex_20",
+      "kind": "CompoundRingCutAssembly",
+      "spec": {
+        "runner": "composite",
+        "name": "CompoundRingCutAssembly",
+        "primitives": [
+          {
+            "primitive_id": "p",
+            "kind": "box",
+            "operation": "union",
+            "length": 90,
+            "width": 90,
+            "height": 18
+          },
+          {
+            "primitive_id": "boss",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 54,
+            "height": 14,
+            "center": [
+              0,
+              0,
+              18
+            ]
+          },
+          {
+            "primitive_id": "cut_core",
+            "kind": "cylinder",
+            "operation": "cut",
+            "diameter": 24,
+            "height": 40,
+            "center": [
+              0,
+              0,
+              -4
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "cham",
+            "kind": "chamfer",
+            "size": 1.5,
+            "edge_scope": "top"
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_059",
+      "bucket": "complex_20",
+      "kind": "HexFlangeBushingComposite",
+      "spec": {
+        "runner": "composite",
+        "name": "HexFlangeBushingComposite",
+        "primitives": [
+          {
+            "primitive_id": "hex",
+            "kind": "hexagonal_prism",
+            "operation": "union",
+            "across_flats": 52,
+            "height": 10
+          },
+          {
+            "primitive_id": "sleeve",
+            "kind": "cylinder",
+            "operation": "union",
+            "diameter": 32,
+            "height": 26,
+            "center": [
+              0,
+              0,
+              10
+            ]
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "bore",
+            "kind": "through_hole",
+            "diameter": 18
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_060",
+      "bucket": "complex_20",
+      "kind": "TappedManifoldPlate",
+      "spec": {
+        "runner": "composite",
+        "name": "TappedManifoldPlate",
+        "primitives": [
+          {
+            "primitive_id": "blk",
+            "kind": "box",
+            "operation": "union",
+            "length": 85,
+            "width": 65,
+            "height": 22
+          }
+        ],
+        "features": [
+          {
+            "feature_id": "m8_1",
+            "kind": "tapped_hole_callout",
+            "thread_nominal_mm": 8.0,
+            "thread_pitch_mm": 1.25,
+            "center": [
+              -20,
+              0
+            ]
+          },
+          {
+            "feature_id": "m8_2",
+            "kind": "tapped_hole_callout",
+            "thread_nominal_mm": 8.0,
+            "thread_pitch_mm": 1.25,
+            "center": [
+              20,
+              0
+            ]
+          },
+          {
+            "feature_id": "p_mid",
+            "kind": "circular_pocket",
+            "diameter": 22,
+            "depth": 5,
+            "center": [
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_061",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_rect",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "rect",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_062",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_rect_in",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "rect_inch",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_063",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_circle",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "circle",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_064",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_l_profile",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "l_profile",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_065",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_c_profile",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "c_profile",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_066",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_plate_4holes",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "plate_holes",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_067",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_flange",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "flange",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_068",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_multi_island",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "multi_outer",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_069",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_slot_plate",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "slot_plate",
+        "opts": {
+          "calib": "dxf"
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_070",
+      "bucket": "drawings_2d_20",
+      "kind": "dxf_fillet_chamfer",
+      "spec": {
+        "runner": "dxf_2d",
+        "shape": "plate_holes",
+        "opts": {
+          "calib": "dxf",
+          "fillet": 2.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_071",
+      "bucket": "drawings_2d_20",
+      "kind": "png_ref_span_rect",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_rect",
+        "opts": {
+          "ref_mm": 120.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_072",
+      "bucket": "drawings_2d_20",
+      "kind": "png_ref_span_circle",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_circle",
+        "opts": {
+          "ref_mm": 80.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_073",
+      "bucket": "drawings_2d_20",
+      "kind": "png_mm_per_px_rect",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_rect",
+        "opts": {
+          "mm_per_px": 0.25
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_074",
+      "bucket": "drawings_2d_20",
+      "kind": "png_mm_per_px_plate_holes",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_plate_holes",
+        "opts": {
+          "mm_per_px": 0.3
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_075",
+      "bucket": "drawings_2d_20",
+      "kind": "png_two_point_rect",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_rect",
+        "opts": {
+          "two_pt": true,
+          "target_mm": 120.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": true
+    },
+    {
+      "id": "RW_076",
+      "bucket": "drawings_2d_20",
+      "kind": "png_two_point_l_profile",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_l_profile",
+        "opts": {
+          "two_pt": true,
+          "target_mm": 100.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_077",
+      "bucket": "drawings_2d_20",
+      "kind": "png_auto_annotation_rect",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "png_rect",
+        "opts": {
+          "auto_annotation_mm": 140.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_078",
+      "bucket": "drawings_2d_20",
+      "kind": "pdf_vector_rect",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "pdf_rect",
+        "opts": {
+          "ref_mm": null
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_079",
+      "bucket": "drawings_2d_20",
+      "kind": "pdf_vector_plate_holes",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "pdf_plate_holes",
+        "opts": {
+          "ref_mm": null
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_080",
+      "bucket": "drawings_2d_20",
+      "kind": "pdf_raster_ref",
+      "spec": {
+        "runner": "img_pdf_2d",
+        "shape": "pdf_raster_rect",
+        "opts": {
+          "ref_mm": 100.0
+        }
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_081",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_plate",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_plate"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_082",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_mounting",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_mounting"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_083",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_flange",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_flange"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_084",
+      "bucket": "multiview_10",
+      "kind": "mv_sheet_4view_with_iso",
+      "spec": {
+        "runner": "multiview",
+        "variant": "sheet_4view_iso"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_085",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_step_depth_inferred",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_inferred_t"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_086",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_inch_scaled",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_inch"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_087",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_c_channel",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_c_channel"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_088",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_l_bracket",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_l_bracket"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_089",
+      "bucket": "multiview_10",
+      "kind": "mv_sheet_auto_annotated",
+      "spec": {
+        "runner": "multiview",
+        "variant": "sheet_annotated"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_090",
+      "bucket": "multiview_10",
+      "kind": "mv_front_top_2hole_plate",
+      "spec": {
+        "runner": "multiview",
+        "variant": "front_top_2holes"
+      },
+      "expect_valid": true,
+      "verify_export": false
+    },
+    {
+      "id": "RW_091",
+      "bucket": "ambiguous_10",
+      "kind": "amb_uncalibrated_png",
+      "spec": {
+        "runner": "amb_2d_uncalibrated"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_092",
+      "bucket": "ambiguous_10",
+      "kind": "amb_open_dxf_contour",
+      "spec": {
+        "runner": "amb_dxf_open"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_093",
+      "bucket": "ambiguous_10",
+      "kind": "amb_vague_cube",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create a cube"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_094",
+      "bucket": "ambiguous_10",
+      "kind": "amb_vague_c_shape",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create a complex C-shaped component."
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_095",
+      "bucket": "ambiguous_10",
+      "kind": "amb_vague_threaded_nut",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create a nut with internal threading."
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_096",
+      "bucket": "ambiguous_10",
+      "kind": "amb_vague_housing",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create a rectangular housing with internal cavities."
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_097",
+      "bucket": "ambiguous_10",
+      "kind": "amb_keyway_incomplete",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create a cylindrical shaft 100 mm length 20 mm diameter with a 5 mm keyway"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_098",
+      "bucket": "ambiguous_10",
+      "kind": "amb_organic_unsupported",
+      "spec": {
+        "runner": "amb_chat",
+        "prompt": "Create an organic sculpted human face NURBS surface"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_099",
+      "bucket": "ambiguous_10",
+      "kind": "conflict_blind_hole_eq_height",
+      "spec": {
+        "runner": "conflict_chat",
+        "setup": "Create a 25 mm cube",
+        "bad": "Add a blind hole diameter 8 mm depth 25 mm"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    },
+    {
+      "id": "RW_100",
+      "bucket": "ambiguous_10",
+      "kind": "conflict_impossible_fillet",
+      "spec": {
+        "runner": "conflict_chat",
+        "setup": "Create a 30 mm cube",
+        "bad": "Apply a 20 mm fillet to all edges"
+      },
+      "expect_valid": false,
+      "verify_export": false
+    }
+  ]
+}

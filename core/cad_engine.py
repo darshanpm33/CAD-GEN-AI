@@ -301,21 +301,29 @@ def extract_mesh_via_stl(wp: cq.Workplane, tolerance: float = 0.05) -> MeshData:
 
 
 def _compute_requested_vs_actual(
-    template: TemplateType, params: Dict[str, Any], bbox: BoundingBox
+    template: TemplateType,
+    params: Dict[str, Any],
+    bbox: BoundingBox,
+    dim_tolerance_mm: float = 0.05,
 ) -> Dict[str, Any]:
-    """Build factual requested-vs-actual dimensional audit dictionary in mm."""
+    """Build factual requested-vs-actual dimensional audit dictionary in mm with configurable tolerance."""
     actual = {"dx": bbox.dx, "dy": bbox.dy, "dz": bbox.dz}
     expected: Dict[str, float] = {}
     if template == TemplateType.CUSTOM_CAD and isinstance(params.get("custom_spec"), dict):
         prims = params["custom_spec"].get("primitives") or []
-        if len(prims) == 1 and prims[0].get("operation", "union") == "union":
+        feats = params["custom_spec"].get("features") or []
+        has_envelope_expand = any(
+            f.get("enabled", True) and f.get("kind") in ("mirror", "rib")
+            for f in feats
+        )
+        if len(prims) == 1 and prims[0].get("operation", "union") == "union" and not has_envelope_expand:
             p = prims[0]
             k = p.get("kind")
-            if k in ("cube", "box"):
+            if k in ("cube", "box", "c_channel", "enclosure"):
                 for fld, ax in (("length", "dx"), ("width", "dy"), ("height", "dz")):
                     if p.get(fld) is not None:
                         expected[ax] = round(float(p[fld]), 4)
-            elif k in ("cylinder", "circular_profile", "nut", "washer", "bush", "spacer"):
+            elif k in ("cylinder", "circular_profile", "nut", "washer", "spacer"):
                 d_val = p.get("outer_diameter") or p.get("diameter")
                 h_val = p.get("height")
                 if d_val is not None:
@@ -323,18 +331,57 @@ def _compute_requested_vs_actual(
                     expected["dy"] = round(float(d_val), 4)
                 if h_val is not None:
                     expected["dz"] = round(float(h_val), 4)
-    else:
-        for fld, ax in (("length", "dx"), ("width", "dy"), ("thickness", "dz"), ("height", "dz")):
-            if params.get(fld) is not None and template != TemplateType.SHAFT:
-                expected[ax] = round(float(params[fld]), 4)
-        if template in (TemplateType.SHAFT, TemplateType.STEPPED_SHAFT) and params.get("length") is not None:
+            elif k == "bush":
+                # Flanged bushing collar OD is 1.32 × sleeve OD by construction
+                d_val = p.get("outer_diameter") or p.get("diameter")
+                h_val = p.get("height")
+                if d_val is not None:
+                    collar = round(float(d_val) * 1.32, 4)
+                    expected["dx"] = collar
+                    expected["dy"] = collar
+                if h_val is not None:
+                    expected["dz"] = round(float(h_val), 4)
+    elif template == TemplateType.L_BRACKET:
+        if params.get("leg_a") is not None:
+            expected["dx"] = round(float(params["leg_a"]), 4)
+        if params.get("width") is not None:
+            expected["dy"] = round(float(params["width"]), 4)
+        if params.get("leg_b") is not None:
+            expected["dz"] = round(float(params["leg_b"]), 4)
+    elif template == TemplateType.CIRCULAR_FLANGE:
+        if params.get("outer_diameter") is not None:
+            od = round(float(params["outer_diameter"]), 4)
+            expected["dx"] = od
+            expected["dy"] = od
+        if params.get("thickness") is not None:
+            expected["dz"] = round(float(params["thickness"]), 4)
+    elif template in (TemplateType.SHAFT, TemplateType.STEPPED_SHAFT):
+        if params.get("length") is not None:
             expected["dx"] = round(float(params["length"]), 4)
+        elif params.get("length_1") is not None and params.get("length_2") is not None:
+            expected["dx"] = round(float(params["length_1"]) + float(params["length_2"]), 4)
+    elif template in (TemplateType.RECTANGULAR_PLATE, TemplateType.MOUNTING_PLATE):
+        for fld, ax in (("length", "dx"), ("width", "dy"), ("thickness", "dz")):
+            if params.get(fld) is not None:
+                expected[ax] = round(float(params[fld]), 4)
     deltas = {
         ax: round(abs(actual[ax] - exp_v), 4)
         for ax, exp_v in expected.items()
         if ax in actual
     }
-    return {"requested_mm": expected, "actual_bbox_mm": actual, "abs_delta_mm": deltas}
+    mismatches = [
+        f"{ax}: requested {expected[ax]:g} mm vs actual {actual[ax]:g} mm (delta={d:g} mm > tol={dim_tolerance_mm:g} mm)"
+        for ax, d in deltas.items()
+        if d > float(dim_tolerance_mm)
+    ]
+    return {
+        "requested_mm": expected,
+        "actual_bbox_mm": actual,
+        "abs_delta_mm": deltas,
+        "tolerance_mm": float(dim_tolerance_mm),
+        "within_tolerance": len(mismatches) == 0,
+        "tolerance_mismatches": mismatches,
+    }
 
 
 def generate_cad_model(
@@ -342,6 +389,7 @@ def generate_cad_model(
     part_name: str,
     params: Dict[str, Any],
     include_mesh: bool = True,
+    dim_tolerance_mm: float = 0.05,
 ) -> Tuple[CADModelResult, cq.Workplane]:
     """Generate and validate the 3D solid, returning structured CADModelResult + Workplane."""
     with cad_execution_slot():
@@ -390,6 +438,8 @@ def generate_cad_model(
         feature_summary=features,
         face_count=len(faces),
         edge_count=len(edges),
-        requested_vs_actual=_compute_requested_vs_actual(template, params, bbox),
+        requested_vs_actual=_compute_requested_vs_actual(
+            template, params, bbox, dim_tolerance_mm=dim_tolerance_mm
+        ),
     )
     return result, wp

@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from dotenv import load_dotenv
 from pydantic import BaseModel, Field
 
+from core.gemini_gateway import create_gemini_client, get_gemini_model_chain, invoke_gemini_structured
 from core.rate_limiter import GEMINI_RATE_LIMITER
 from core.schemas import (
     ParseResult,
@@ -134,29 +135,11 @@ CRITICAL RULES:
 
 
 def _get_gemini_models() -> List[str]:
-    configured = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite").strip()
-    candidates = [configured, "gemini-3.5-flash-lite", "gemini-3.5-flash"]
-    seen: List[str] = []
-    for c in candidates:
-        if c and c not in seen:
-            seen.append(c)
-    return seen
+    return get_gemini_model_chain()
 
 
 def _get_gemini_client():
-    api_key = os.getenv("GEMINI_API_KEY", "").strip()
-    if not api_key:
-        return None
-    try:
-        from google import genai  # type: ignore
-        from google.genai import types  # type: ignore
-
-        return genai.Client(
-            api_key=api_key,
-            http_options=types.HttpOptions(timeout=10000),
-        )
-    except Exception:
-        return None
+    return create_gemini_client()
 
 
 _WORD_NUMBERS = {"two": 2, "three": 3, "four": 4, "six": 6, "eight": 8, "twelve": 12}
@@ -507,6 +490,7 @@ def _parse_deterministic(prompt: str) -> ParseResult:
         hd = _extract_value_near_keywords(
             text,
             [
+                rf"(?:bolt\s*holes?|holes?)\s*(?:of|with|at)?\s*(?:diameter|dia|size)\s*(?:of|is|=|:)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?",
                 rf"(?:bolt\s*hole|hole)\s*(?:diameter|dia|size)\s*(?:of|is|=|:)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?",
                 rf"(?:bolt\s*holes?|holes?)\s*(?:of|with|at)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})(?:\s*(?:diameter|dia))?\b",
                 rf"(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})\s*(?:diameter\s*)?(?:bolt\s*)?(?:holes|hole)\b",
@@ -725,6 +709,7 @@ def _parse_deterministic(prompt: str) -> ParseResult:
             hd = _extract_value_near_keywords(
                 text,
                 [
+                    rf"holes?\s*(?:of|with)?\s*(?:diameter|dia|size)\s*(?:of|is|=|:)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?",
                     rf"(?:hole|bolt)\s*(?:diameter|dia|size)\s*(?:of|is|=|:)?\s*(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})?",
                     rf"holes?\s*(?:of|with)\s*(?P<val>\d+(?:\.\d+)?)\s*(?P<unit>{U})?\s*(?:diameter|dia)?",
                     rf"(?P<val>-?\d+(?:\.\d+)?)\s*(?P<unit>{U})\s*(?:diameter\s*)?holes?\b",
@@ -763,44 +748,23 @@ def _sanitize_error_reason(exc: Exception) -> str:
 
 
 def _parse_with_gemini(prompt: str) -> Tuple[Optional[ParseResult], Optional[str]]:
-    rl = GEMINI_RATE_LIMITER.check_and_record("gemini:global", max_requests=40, window_seconds=60)
-    if not rl.allowed:
-        return None, f"Gemini rate guard triggered (retry after {rl.retry_after_seconds}s)."
-
     client = _get_gemini_client()
     if client is None:
         return None, "GEMINI_API_KEY not configured."
 
-    from google.genai import types  # type: ignore
-
-    payload = None
-    used_model = ""
-    last_err: Optional[str] = None
-    for model_name in _get_gemini_models():
-        try:
-            response = client.models.generate_content(
-                model=model_name,
-                contents=f"Extract CAD parameters from this request:\n\n{prompt}",
-                config=types.GenerateContentConfig(
-                    system_instruction=_GEMINI_SYSTEM_PROMPT,
-                    response_mime_type="application/json",
-                    response_schema=_GeminiParamPayload,
-                    temperature=0.0,
-                ),
-            )
-            raw = response.text or ""
-            payload = _GeminiParamPayload.model_validate_json(raw)
-            used_model = model_name
-            break
-        except Exception as exc:
-            last_err = _sanitize_error_reason(exc)
-            # Retry alternate model only when configured model ID is unavailable (404 NOT_FOUND)
-            if "NOT_FOUND" in last_err or "404" in last_err:
-                continue
-            break
-
+    models = _get_gemini_models()
+    payload, err_msg, _ = invoke_gemini_structured(
+        operation="text_to_cad_parse",
+        contents=f"Extract CAD parameters from this request:\n\n{prompt}",
+        system_instruction=_GEMINI_SYSTEM_PROMPT,
+        response_schema=_GeminiParamPayload,
+        client=client,
+        models=models,
+        rate_limit_key="gemini:global",
+    )
+    used_model = models[0] if models else ""
     if payload is None:
-        return None, last_err or "Gemini extraction failed."
+        return None, err_msg or "Gemini extraction failed."
 
     if not payload.template:
         return None, "Gemini could not match a supported template."
@@ -891,8 +855,6 @@ def parse_revision_instruction(
     if prefer_gemini:
         client = _get_gemini_client()
         if client is not None:
-            from google.genai import types  # type: ignore
-
             sys_prompt = (
                 "You extract ONLY parameter updates for a CAD revision.\n"
                 f"Template: {template.value}\n"
@@ -900,30 +862,23 @@ def parse_revision_instruction(
                 "Set ONLY the fields explicitly changed or added by the instruction; leave all unchanged fields null. "
                 "Never guess missing values."
             )
-            for model_name in _get_gemini_models():
-                try:
-                    resp = client.models.generate_content(
-                        model=model_name,
-                        contents=instruction,
-                        config=types.GenerateContentConfig(
-                            system_instruction=sys_prompt,
-                            response_mime_type="application/json",
-                            response_schema=_GeminiRevisionPayload,
-                            temperature=0.0,
-                        ),
-                    )
-                    payload = _GeminiRevisionPayload.model_validate_json(resp.text or "{}")
-                    for spec in get_template_specs(template):
-                        val = getattr(payload, spec.name, None)
-                        if val is not None:
-                            updated[spec.name] = val
-                    return updated, "gemini", payload.notes
-                except Exception as exc:
-                    err_txt = _sanitize_error_reason(exc)
-                    if "NOT_FOUND" in err_txt or "404" in err_txt:
-                        continue
-                    notes.append(f"Gemini revision fallback ({err_txt}); used deterministic parser.")
-                    break
+            payload, err_txt, _ = invoke_gemini_structured(
+                operation="revision_parse",
+                contents=instruction,
+                system_instruction=sys_prompt,
+                response_schema=_GeminiRevisionPayload,
+                client=client,
+                models=_get_gemini_models(),
+                rate_limit_key="gemini:global",
+            )
+            if payload is not None:
+                for spec in get_template_specs(template):
+                    val = getattr(payload, spec.name, None)
+                    if val is not None:
+                        updated[spec.name] = val
+                return updated, "gemini", payload.notes
+            if err_txt:
+                notes.append(f"Gemini revision fallback ({err_txt}); used deterministic parser.")
 
     # Deterministic fallback revision parser
     text = instruction.strip()

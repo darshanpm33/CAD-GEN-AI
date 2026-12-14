@@ -255,11 +255,20 @@ def render_page() -> None:
         src_bytes: Optional[bytes] = st.session_state.get("conv_source_bytes")
 
         # Pre-analysis unit/calibration/depth controls
-        p1, p2, p3, p4 = st.columns(4)
+        saved_mm_px = float(st.session_state.get("conv_saved_mm_per_px") or 0.0)
+        p1, p2, p3, p4, p5 = st.columns([0.9, 1.0, 1.0, 1.0, 1.1])
         init_unit = p1.selectbox("Source Units", ["auto", "mm", "cm", "m", "inch"], index=0, key="conv_init_unit")
-        init_ref_span = p2.number_input("Reference Span (mm, optional)", min_value=0.0, value=0.0, step=5.0, key="conv_init_ref_mm")
-        init_depth = p3.number_input("Extrusion Depth (mm, 0=ask)", min_value=0.0, value=10.0, step=1.0, key="conv_init_depth")
-        with p4:
+        init_ref_span = p2.number_input("Reference Span (mm)", min_value=0.0, value=0.0, step=5.0, key="conv_init_ref_mm")
+        init_mm_px = p3.number_input(
+            "Scale (mm/px, opt.)",
+            min_value=0.0,
+            value=saved_mm_px,
+            step=0.01,
+            format="%.4f",
+            key="conv_init_mm_px",
+        )
+        init_depth = p4.number_input("Depth (mm, 0=ask)", min_value=0.0, value=10.0, step=1.0, key="conv_init_depth")
+        with p5:
             st.markdown("<div style='height:1.7rem;'></div>", unsafe_allow_html=True)
             analyse_clicked = st.button(
                 "Analyse 2D Geometry",
@@ -274,7 +283,10 @@ def render_page() -> None:
                 with st.spinner("Analyzing uploaded drawing geometry..."):
                     unit_arg = None if init_unit == "auto" else init_unit
                     ref_arg = float(init_ref_span) if init_ref_span > 0 else None
+                    mmpx_arg = float(init_mm_px) if init_mm_px > 0 else None
                     depth_arg = float(init_depth) if init_depth > 0 else None
+                    if mmpx_arg:
+                        st.session_state["conv_saved_mm_per_px"] = mmpx_arg
                     if is_multiview:
                         geom = analyze_multiview_drawing(
                             primary_filename=src_name,
@@ -282,6 +294,7 @@ def render_page() -> None:
                             side_filename=st.session_state.get("conv_side_name"),
                             side_bytes=st.session_state.get("conv_side_bytes"),
                             source_unit=unit_arg,
+                            mm_per_px=mmpx_arg,
                             reference_target_mm=ref_arg,
                             extrusion_depth_mm=depth_arg,
                             prefer_gemini=prefer_gemini,
@@ -291,6 +304,7 @@ def render_page() -> None:
                             filename=src_name,
                             raw_bytes=src_bytes,
                             source_unit=unit_arg,
+                            mm_per_px=mmpx_arg,
                             reference_target_mm=ref_arg,
                             extrusion_depth_mm=depth_arg,
                             mode="sketch",
@@ -337,6 +351,117 @@ def render_page() -> None:
 
         for warn in geom.reconstruction_warnings:
             st.warning(warn)
+
+        if getattr(geom, "calibration_guidance", ""):
+            if geom.calibration.calibrated:
+                st.caption(f"Calibration: {geom.calibration_guidance}")
+            else:
+                st.info(geom.calibration_guidance)
+
+        # Interactive Calibration Assistant (Two-Point Picker, Reference Span, or Manual mm/px)
+        if geom.input_metadata.file_format in ("png", "jpg", "jpeg", "pdf"):
+            with st.expander(
+                "Scale & Two-Point Drawing Calibration",
+                expanded=not geom.calibration.calibrated,
+            ):
+                img_w_px = int(geom.input_metadata.image_width_px or 600)
+                img_h_px = int(geom.input_metadata.image_height_px or 400)
+                cal_mode = st.radio(
+                    "Calibration Method",
+                    ["Reference Span (mm)", "Two-Point Pixel Calibration", "Manual Scale (mm/px)"],
+                    horizontal=True,
+                    key="conv_cal_method_ui",
+                )
+                if cal_mode == "Two-Point Pixel Calibration":
+                    import math as _math
+                    from PIL import Image as _PILImage
+                    import plotly.express as _px
+
+                    if geom.source_preview_png:
+                        pil_img = _PILImage.open(io.BytesIO(geom.source_preview_png))
+                        fig_cal = _px.imshow(pil_img)
+                        fig_cal.update_layout(
+                            height=320,
+                            margin=dict(l=10, r=10, t=25, b=10),
+                            title="Hover over two known corners to read pixel coordinates (x, y)",
+                        )
+                        st.plotly_chart(fig_cal, width="stretch")
+
+                    tp1, tp2, tp3, tp4, tp5 = st.columns(5)
+                    x1 = tp1.number_input("Point 1 X (px)", min_value=0.0, value=float(round(img_w_px * 0.2, 1)), step=5.0, key="conv_tp_x1")
+                    y1 = tp2.number_input("Point 1 Y (px)", min_value=0.0, value=float(round(img_h_px * 0.5, 1)), step=5.0, key="conv_tp_y1")
+                    x2 = tp3.number_input("Point 2 X (px)", min_value=0.0, value=float(round(img_w_px * 0.8, 1)), step=5.0, key="conv_tp_x2")
+                    y2 = tp4.number_input("Point 2 Y (px)", min_value=0.0, value=float(round(img_h_px * 0.5, 1)), step=5.0, key="conv_tp_y2")
+                    actual_mm = tp5.number_input("Actual Distance (mm)", min_value=0.1, value=100.0, step=5.0, key="conv_tp_dist_mm")
+                    pix_dist = _math.hypot(x2 - x1, y2 - y1)
+                    if pix_dist > 1.0:
+                        calc_scale = actual_mm / pix_dist
+                        st.caption(f"Preview: Pixel distance = `{pix_dist:.2f} px` → Scale = `{calc_scale:.6f} mm/px`")
+                    else:
+                        calc_scale = 0.0
+                        st.warning("Select two distinct points (> 1 px apart).")
+                    if st.button("Confirm & Apply Two-Point Calibration", type="primary", disabled=calc_scale <= 0, key="conv_btn_apply_2pt"):
+                        s_name = st.session_state.get("conv_source_name")
+                        s_bytes = st.session_state.get("conv_source_bytes")
+                        if s_name and s_bytes:
+                            st.session_state["conv_saved_mm_per_px"] = round(calc_scale, 6)
+                            cur_d = geom.extrusion.extrusion_depth_mm
+                            geom2 = (
+                                analyze_multiview_drawing(s_name, s_bytes, point1_px=[x1, y1], point2_px=[x2, y2], reference_target_mm=actual_mm, extrusion_depth_mm=cur_d, prefer_gemini=prefer_gemini)
+                                if is_multiview
+                                else analyze_2d_upload(s_name, s_bytes, point1_px=[x1, y1], point2_px=[x2, y2], reference_target_mm=actual_mm, extrusion_depth_mm=cur_d, mode="sketch")
+                            )
+                            st.session_state["conv_geom"] = geom2
+                            _reset_conv_correction_widgets()
+                            st.rerun()
+                elif cal_mode == "Manual Scale (mm/px)":
+                    ms1, ms2 = st.columns([1.4, 1.0])
+                    manual_mm_px = ms1.number_input(
+                        "Manual Scale Factor (mm per pixel)",
+                        min_value=0.0001,
+                        value=float(st.session_state.get("conv_saved_mm_per_px") or (geom.calibration.scale_factor_mm_per_unit if geom.calibration.calibrated else 0.25)),
+                        step=0.01,
+                        format="%.5f",
+                        key="conv_manual_mmpx_val",
+                    )
+                    if ms2.button("Apply Manual mm/px Scale", type="primary", key="conv_btn_apply_mmpx"):
+                        s_name = st.session_state.get("conv_source_name")
+                        s_bytes = st.session_state.get("conv_source_bytes")
+                        if s_name and s_bytes:
+                            st.session_state["conv_saved_mm_per_px"] = round(float(manual_mm_px), 6)
+                            cur_d = geom.extrusion.extrusion_depth_mm
+                            geom2 = (
+                                analyze_multiview_drawing(s_name, s_bytes, mm_per_px=float(manual_mm_px), extrusion_depth_mm=cur_d, prefer_gemini=prefer_gemini)
+                                if is_multiview
+                                else analyze_2d_upload(s_name, s_bytes, mm_per_px=float(manual_mm_px), extrusion_depth_mm=cur_d, mode="sketch")
+                            )
+                            st.session_state["conv_geom"] = geom2
+                            _reset_conv_correction_widgets()
+                            st.rerun()
+                else:
+                    rs1, rs2 = st.columns([1.4, 1.0])
+                    ref_mm_quick = rs1.number_input(
+                        "Known Overall Outer Span (mm)",
+                        min_value=0.5,
+                        value=float(geom.calibration.reference_target_mm or 120.0),
+                        step=5.0,
+                        key="conv_quick_ref_mm",
+                    )
+                    if rs2.button("Apply Reference Span Calibration", type="primary", key="conv_btn_apply_ref"):
+                        s_name = st.session_state.get("conv_source_name")
+                        s_bytes = st.session_state.get("conv_source_bytes")
+                        if s_name and s_bytes:
+                            cur_d = geom.extrusion.extrusion_depth_mm
+                            geom2 = (
+                                analyze_multiview_drawing(s_name, s_bytes, reference_target_mm=float(ref_mm_quick), extrusion_depth_mm=cur_d, prefer_gemini=prefer_gemini)
+                                if is_multiview
+                                else analyze_2d_upload(s_name, s_bytes, reference_target_mm=float(ref_mm_quick), extrusion_depth_mm=cur_d, mode="sketch")
+                            )
+                            if geom2.calibration.calibrated:
+                                st.session_state["conv_saved_mm_per_px"] = geom2.calibration.scale_factor_mm_per_unit
+                            st.session_state["conv_geom"] = geom2
+                            _reset_conv_correction_widgets()
+                            st.rerun()
 
         if geom.detected_views:
             st.markdown("**Detected Drawing Views**")
