@@ -200,7 +200,8 @@ def render_page() -> None:
     with col_right:
         render_section_header("LIBRARY", "Available Parametric CAD Templates")
         with st.container(border=True):
-            for t in TemplateType:
+            from core.templates import TEXT_TO_CAD_TEMPLATES
+            for t in TEXT_TO_CAD_TEMPLATES:
                 specs = get_template_specs(t)
                 req_names = [s.label for s in specs if s.required]
                 st.markdown(f"**{get_template_display_name(t)}** (`{t.value}`)")

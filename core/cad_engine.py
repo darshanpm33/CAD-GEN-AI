@@ -231,6 +231,21 @@ def build_cadquery_workplane(template: TemplateType, params: Dict[str, Any]) -> 
             )
             wp = wp.cut(hole_a).cut(hole_b)
             features.append(f"2× Ø{hd:g} mm leg mounting holes")
+
+    elif template == TemplateType.SKETCH_2D:
+        from core.sketch_cad_builder import build_sketch_cad_workplane
+        from core.sketch_schemas import StructuredGeometry2D
+
+        sg_raw = params.get("structured_geometry")
+        sg = StructuredGeometry2D.model_validate(sg_raw) if not isinstance(sg_raw, StructuredGeometry2D) else sg_raw
+        # Sync top-level editable extrusion/fillet/chamfer parameters onto structured model
+        if params.get("extrusion_depth") is not None:
+            sg.extrusion.extrusion_depth_mm = float(params["extrusion_depth"])
+        if params.get("fillet_radius") is not None:
+            sg.extrusion.fillet_radius_mm = float(params["fillet_radius"])
+        if params.get("chamfer_size") is not None:
+            sg.extrusion.chamfer_size_mm = float(params["chamfer_size"])
+        wp, features = build_sketch_cad_workplane(sg)
     else:
         raise ValueError(f"Unsupported template: {template}")
 

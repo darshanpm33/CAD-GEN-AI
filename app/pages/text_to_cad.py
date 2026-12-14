@@ -29,7 +29,7 @@ from core.materials import estimate_mass, get_din6885_advisory
 from core.revisions import build_revision_record
 from core.rules import evaluate_design_rules, load_rules_config
 from core.schemas import ParseResult, TemplateType
-from core.templates import get_template_display_name, get_template_specs
+from core.templates import TEXT_TO_CAD_TEMPLATES, get_template_display_name, get_template_specs
 from core.validators import validate_parameters
 
 _DEMO_PROMPTS = [
@@ -212,7 +212,7 @@ def render_page() -> None:
     with st.container(border=True):
         sel_col, name_col = st.columns([1, 1.3])
         with sel_col:
-            template_options = list(TemplateType)
+            template_options = list(TEXT_TO_CAD_TEMPLATES)
             if "template_selector" not in st.session_state:
                 st.session_state["template_selector"] = st.session_state["selected_template"]
             selected_template: TemplateType = st.selectbox(

@@ -71,9 +71,10 @@ def test_authenticated_user_session_and_logout(monkeypatch):
     [b for b in at.button if b.label == "Log In"][0].click().run()
     assert not at.exception
 
-    # Protected sidebar navigation is now rendered with all 9 pages
+    # Protected sidebar navigation is now rendered with all 10 pages (including 2D to 3D Converter)
     assert len(at.sidebar.radio) == 1
-    assert len(at.sidebar.radio[0].options) == 9
+    assert len(at.sidebar.radio[0].options) == 10
+    assert "2D to 3D Converter" in at.sidebar.radio[0].options
 
     # Navigate to Account Settings and My Projects cleanly
     at.sidebar.radio[0].set_value("My Projects").run()

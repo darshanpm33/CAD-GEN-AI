@@ -442,3 +442,64 @@ def _check_geometric_feasibility(
                         message=f"Hole diameter ({hd} mm) does not fit cleanly on the L-bracket legs.",
                     )
                 )
+
+    elif template == TemplateType.SKETCH_2D:
+        sg_raw = params.get("structured_geometry")
+        if not sg_raw:
+            issues.append(
+                ValidationIssue(
+                    parameter="structured_geometry",
+                    code="missing_geometry",
+                    message="Structured 2D sketch geometry payload is missing.",
+                )
+            )
+            return
+        from core.sketch_schemas import StructuredGeometry2D
+
+        sg = StructuredGeometry2D.model_validate(sg_raw) if not isinstance(sg_raw, StructuredGeometry2D) else sg_raw
+        if not sg.calibration.calibrated:
+            issues.append(
+                ValidationIssue(
+                    parameter="scale_calibration",
+                    code="uncalibrated_scale",
+                    message="2D sketch scale is uncalibrated. Supply Reference Span (mm) or mm/px scale.",
+                )
+            )
+        open_sel = [p for p in sg.profiles if p.role == "open_warning" and p.selected_for_cad]
+        if open_sel:
+            issues.append(
+                ValidationIssue(
+                    parameter="closed_outer_profile",
+                    code="open_contour",
+                    message="Open contour selected; close or deselect open contours before generating 3D.",
+                )
+            )
+        outers = [p for p in sg.profiles if p.role == "outer" and p.closed and p.selected_for_cad]
+        if not outers:
+            issues.append(
+                ValidationIssue(
+                    parameter="closed_outer_profile",
+                    code="missing_profile",
+                    message="At least one closed outer 2D profile must be selected.",
+                )
+            )
+        depth = float(params.get("extrusion_depth") or 0.0)
+        for h in sg.holes:
+            if not h.selected_for_cad:
+                continue
+            if h.feature_kind == "circle_hole" and (h.diameter_mm is None or float(h.diameter_mm) <= 0.0):
+                issues.append(
+                    ValidationIssue(
+                        parameter=f"hole_{h.hole_id}",
+                        code="non_positive",
+                        message=f"Hole '{h.hole_id}' diameter must be > 0 mm.",
+                    )
+                )
+            if h.depth_mode == "blind" and h.depth_mm is not None and float(h.depth_mm) >= depth > 0:
+                issues.append(
+                    ValidationIssue(
+                        parameter=f"hole_{h.hole_id}",
+                        code="geometry_conflict",
+                        message=f"Blind hole '{h.hole_id}' depth ({h.depth_mm} mm) must be < extrusion depth ({depth} mm).",
+                    )
+                )

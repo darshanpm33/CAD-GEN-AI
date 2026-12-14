@@ -584,6 +584,16 @@ def generate_engineering_drawing(
             dxfattribs={"layer": "DIMENSIONS"},
         ).set_placement(((top_box[0] + top_box[2]) / 2.0, top_box[1] - 14.5), align=TextEntityAlignment.MIDDLE_CENTER)
 
+    elif model.template == TemplateType.SKETCH_2D:
+        depth_v = float(params.get("extrusion_depth", bbox.dz))
+        prof_cnt = int(params.get("profile_count", 1))
+        h_cnt = int(params.get("hole_count", 0))
+        msp.add_text(
+            f"2D->3D EXTRUDE {depth_v:g} mm | {prof_cnt} PROFILE(S) | {h_cnt} HOLE(S)",
+            height=2.6,
+            dxfattribs={"layer": "DIMENSIONS"},
+        ).set_placement(((top_box[0] + top_box[2]) / 2.0, top_box[1] - 14.5), align=TextEntityAlignment.MIDDLE_CENTER)
+
     title_block = _draw_sheet_and_title_block(msp, model, scale_label, revision_number)
     doc.saveas(str(dxf_path))
 

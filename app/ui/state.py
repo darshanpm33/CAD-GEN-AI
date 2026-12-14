@@ -32,6 +32,7 @@ BRAND_TAGLINE = "Transform Natural Language into Intelligent 3D CAD Designs"
 PAGES: List[str] = [
     "Dashboard",
     "AI Text-to-CAD",
+    "2D to 3D Converter",
     "3D Model Viewer",
     "Engineering Drawing",
     "Design Rule Checker",
@@ -102,6 +103,12 @@ def clear_workspace_state() -> None:
         "pending_rule_report",
         "confirm_delete_project_id",
         "rename_project_id",
+        "conv_geom",
+        "conv_result",
+        "conv_source_name",
+        "conv_source_bytes",
+        "conv_side_name",
+        "conv_side_bytes",
     ):
         st.session_state[k] = None
     st.session_state["pending_parser_notes"] = []

@@ -508,7 +508,51 @@ TEMPLATE_REGISTRY: Dict[TemplateType, Dict] = {
             ),
         ],
     },
+    TemplateType.SKETCH_2D: {
+        "display_name": "2D Profile Extrusion (Sketch / Drawing)",
+        "description": "Deterministic CadQuery solid generated from validated 2D sketch or multi-view geometry.",
+        "parameters": [
+            ParameterSpec(
+                name="extrusion_depth",
+                label="Extrusion Depth / Thickness",
+                param_type="float",
+                unit="mm",
+                required=True,
+                min_value=0.5,
+                description="Solid extrusion depth along +Z in millimeters.",
+            ),
+            ParameterSpec(
+                name="fillet_radius",
+                label="Top Edge Fillet Radius",
+                param_type="float",
+                unit="mm",
+                required=False,
+                min_value=0.0,
+                default_value=0.0,
+                description="Optional edge fillet radius on vertical/top outer edges (0 = none).",
+            ),
+            ParameterSpec(
+                name="chamfer_size",
+                label="Top Edge Chamfer Size",
+                param_type="float",
+                unit="mm",
+                required=False,
+                min_value=0.0,
+                default_value=0.0,
+                description="Optional top perimeter chamfer size (0 = none).",
+            ),
+        ],
+    },
 }
+
+TEXT_TO_CAD_TEMPLATES: List[TemplateType] = [
+    TemplateType.SHAFT,
+    TemplateType.STEPPED_SHAFT,
+    TemplateType.RECTANGULAR_PLATE,
+    TemplateType.MOUNTING_PLATE,
+    TemplateType.CIRCULAR_FLANGE,
+    TemplateType.L_BRACKET,
+]
 
 
 def get_template_specs(template: TemplateType) -> List[ParameterSpec]:

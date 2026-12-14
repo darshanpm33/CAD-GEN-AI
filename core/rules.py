@@ -135,8 +135,9 @@ def evaluate_design_rules(
         TemplateType.MOUNTING_PLATE,
         TemplateType.CIRCULAR_FLANGE,
         TemplateType.L_BRACKET,
+        TemplateType.SKETCH_2D,
     ):
-        t = float(params["thickness"])
+        t = float(params.get("thickness") if template != TemplateType.SKETCH_2D else params["extrusion_depth"])
         if t < min_t_red:
             checks.append(
                 RuleCheckItem(
@@ -485,6 +486,16 @@ def evaluate_design_rules(
                         suggested_fix="Leave end shoulders for bearings, retaining rings, or shaft chamfers.",
                     )
                 )
+
+    if template == TemplateType.SKETCH_2D and params.get("structured_geometry"):
+        from core.sketch_schemas import StructuredGeometry2D
+
+        sg_raw = params["structured_geometry"]
+        sg = StructuredGeometry2D.model_validate(sg_raw) if not isinstance(sg_raw, StructuredGeometry2D) else sg_raw
+        for h in sg.holes:
+            if h.selected_for_cad and h.feature_kind == "circle_hole" and h.diameter_mm:
+                _check_standard_drill(float(h.diameter_mm), rules_cfg, checks)
+                break
 
     return _summarize_report(checks, disclaimer)
 
