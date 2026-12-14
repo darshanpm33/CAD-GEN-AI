@@ -271,3 +271,44 @@ def test_module6_real_world_100_case_benchmark_all_buckets():
     assert summary["failed_cases"] == 0, f"Real-world failures: {summary['failures']}"
     assert summary["invalid_geometry_rate_pct"] == 0.0
     assert summary["export_reimport_checked"] == summary["export_reimport_passed"]
+
+
+def test_prof_26_self_intersecting_and_noisy_contours_handled_cleanly():
+    """Verify hairline/text artifacts in multi-contour PNGs are auto-deselected and self-intersecting profiles report clear guidance."""
+    # 1. Noisy annotated PNG with primary rectangle + 30 tiny outer text/tick boxes
+    img = np.full((600, 800, 3), 255, dtype=np.uint8)
+    cv2.rectangle(img, (120, 120), (620, 460), (20, 20, 20), 4)
+    for k in range(30):
+        x0 = 30 + (k % 15) * 45
+        y0 = 25 if k < 15 else 540
+        cv2.rectangle(img, (x0, y0), (x0 + 18, y0 + 18), (20, 20, 20), 2)
+    ok, buf = cv2.imencode(".png", img)
+    assert ok
+    geom = analyze_2d_upload("annotated_drawing.png", bytes(buf), reference_target_mm=120.0, extrusion_depth_mm=12.0)
+    assert geom.valid_for_cad is True
+    model, _ = generate_cad_model(TemplateType.SKETCH_2D, "CleanFromNoisy", structured_geometry_to_params(geom))
+    assert model.is_valid and model.volume_mm3 > 0.0
+
+    # 2. Hairpin / CW reversed polygon is auto-repaired into a valid solid
+    from core.sketch_cad_builder import build_sketch_cad_workplane
+    from core.sketch_schemas import ExtrusionParameters, InputFileMetadata, Profile2D, ScaleCalibration, StructuredGeometry2D
+
+    hairpin_cw = [[0, 0], [0, 30], [15, 30], [15, 15], [15, 30], [40, 30], [40, 0]]
+    g_rep = StructuredGeometry2D(
+        input_metadata=InputFileMetadata(filename="h.png", file_format="png", file_size_bytes=50),
+        calibration=ScaleCalibration(calibrated=True),
+        profiles=[Profile2D(profile_id="prof_repaired", role="outer", outer_points=hairpin_cw, area_mm2=1200.0, closed=True)],
+        extrusion=ExtrusionParameters(extrusion_depth_mm=10.0),
+    )
+    wp_rep, _ = build_sketch_cad_workplane(g_rep)
+    assert bool(wp_rep.val().isValid()) and float(wp_rep.val().Volume()) == pytest.approx(12000.0, abs=10.0)
+
+    # 3. Explicitly selected bowtie prof_26 raises actionable self-intersection guidance
+    g_bad = StructuredGeometry2D(
+        input_metadata=InputFileMetadata(filename="bad.png", file_format="png", file_size_bytes=50),
+        calibration=ScaleCalibration(calibrated=True),
+        profiles=[Profile2D(profile_id="prof_26", role="outer", outer_points=[[0, 0], [20, 0], [0, 20], [20, 20]], area_mm2=200.0, closed=True)],
+        extrusion=ExtrusionParameters(extrusion_depth_mm=10.0),
+    )
+    with pytest.raises(ValueError, match="self-intersecting"):
+        build_sketch_cad_workplane(g_bad)

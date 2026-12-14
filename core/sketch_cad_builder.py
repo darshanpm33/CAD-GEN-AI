@@ -18,6 +18,128 @@ import cadquery as cq
 from core.sketch_schemas import HoleFeature2D, Profile2D, StructuredGeometry2D
 
 
+def _signed_area(pts: List[Tuple[float, float]]) -> float:
+    n = len(pts)
+    if n < 3:
+        return 0.0
+    area = 0.0
+    for i in range(n):
+        x1, y1 = pts[i]
+        x2, y2 = pts[(i + 1) % n]
+        area += x1 * y2 - x2 * y1
+    return 0.5 * area
+
+
+def _segments_intersect_proper(
+    a1: Tuple[float, float], a2: Tuple[float, float], b1: Tuple[float, float], b2: Tuple[float, float]
+) -> bool:
+    """Return True if closed segments a1-a2 and b1-b2 properly cross or strictly overlap."""
+    def _orient(p: Tuple[float, float], q: Tuple[float, float], r: Tuple[float, float]) -> float:
+        return (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0])
+
+    # Bounding-box reject
+    if (
+        max(a1[0], a2[0]) < min(b1[0], b2[0]) - 1e-6
+        or max(b1[0], b2[0]) < min(a1[0], a2[0]) - 1e-6
+        or max(a1[1], a2[1]) < min(b1[1], b2[1]) - 1e-6
+        or max(b1[1], b2[1]) < min(a1[1], a2[1]) - 1e-6
+    ):
+        return False
+
+    o1 = _orient(a1, a2, b1)
+    o2 = _orient(a1, a2, b2)
+    o3 = _orient(b1, b2, a1)
+    o4 = _orient(b1, b2, a2)
+    return (o1 * o2 < -1e-9) and (o3 * o4 < -1e-9)
+
+
+def has_polygon_self_intersection(pts: List[Tuple[float, float]]) -> bool:
+    """Detect non-adjacent crossing edges or pinch points in a 2D closed polygon."""
+    n = len(pts)
+    if n < 4:
+        return False
+    # Duplicate vertex check (pinched figure-8 touching at a point)
+    seen: List[Tuple[float, float]] = []
+    for p in pts:
+        for s in seen:
+            if math.hypot(p[0] - s[0], p[1] - s[1]) <= 1e-4:
+                return True
+        seen.append(p)
+    # Non-adjacent segment intersection check
+    for i in range(n):
+        a1, a2 = pts[i], pts[(i + 1) % n]
+        for j in range(i + 2, n):
+            if i == 0 and j == n - 1:
+                continue  # adjacent closing edge
+            b1, b2 = pts[j], pts[(j + 1) % n]
+            if _segments_intersect_proper(a1, a2, b1, b2):
+                return True
+    return False
+
+
+def sanitize_closed_polygon(pts: List[List[float]] | List[Tuple[float, float]]) -> Tuple[List[Tuple[float, float]], bool]:
+    """Deduplicate vertices, strip hairline spikes, enforce CCW winding, and detect self-intersections."""
+    clean: List[Tuple[float, float]] = []
+    for p in pts:
+        cand = (float(p[0]), float(p[1]))
+        if not clean or math.hypot(cand[0] - clean[-1][0], cand[1] - clean[-1][1]) > 1e-3:
+            clean.append(cand)
+    if len(clean) >= 2 and math.hypot(clean[0][0] - clean[-1][0], clean[0][1] - clean[-1][1]) <= 1e-3:
+        clean.pop()
+
+    # Iteratively prune 180-deg hairline spikes & redundant collinear points
+    changed = True
+    while changed and len(clean) >= 3:
+        changed = False
+        nxt: List[Tuple[float, float]] = []
+        n = len(clean)
+        for i in range(n):
+            p_prev = clean[(i - 1) % n]
+            p_cur = clean[i]
+            p_next = clean[(i + 1) % n]
+            v1 = (p_cur[0] - p_prev[0], p_cur[1] - p_prev[1])
+            v2 = (p_next[0] - p_cur[0], p_next[1] - p_cur[1])
+            l1, l2 = math.hypot(*v1), math.hypot(*v2)
+            if l1 <= 1e-4 or l2 <= 1e-4:
+                changed = True
+                continue
+            dot = (v1[0] * v2[0] + v1[1] * v2[1]) / (l1 * l2)
+            if dot <= -0.998 or dot >= 0.9999:
+                # 180-deg spike reversal or exact collinear midpoint
+                changed = True
+                continue
+            nxt.append(p_cur)
+        if len(nxt) < len(clean):
+            clean = nxt
+            if len(clean) < 3:
+                break
+
+    if len(clean) >= 3 and _signed_area(clean) < 0.0:
+        clean.reverse()
+
+    self_x = has_polygon_self_intersection(clean) if len(clean) >= 3 else True
+    return clean, self_x
+
+
+def _try_occ_shape_fix(part: cq.Workplane) -> cq.Workplane:
+    """Attempt deterministic OpenCASCADE ShapeFix_Shape repair if minor seam/orientation issue occurred."""
+    try:
+        from OCP.ShapeFix import ShapeFix_Shape
+
+        raw_shape = part.val()
+        if bool(raw_shape.isValid()) and float(raw_shape.Volume()) > 0.0:
+            return part
+        fixer = ShapeFix_Shape(raw_shape.wrapped)
+        fixer.SetPrecision(1e-3)
+        fixer.SetMaxTolerance(1e-1)
+        fixer.Perform()
+        fixed = fixer.Shape()
+        rebuilt = cq.Workplane("XY").newObject([cq.Shape(fixed)])
+        return rebuilt
+    except Exception:
+        return part
+
+
 def _extrude_single_profile(prof: Profile2D, depth: float) -> cq.Workplane:
     if not prof.closed:
         raise ValueError(f"Profile '{prof.profile_id}' is open and cannot be extruded into a solid.")
@@ -30,18 +152,19 @@ def _extrude_single_profile(prof: Profile2D, depth: float) -> cq.Workplane:
     if len(pts) < 3:
         raise ValueError(f"Profile '{prof.profile_id}' has fewer than 3 points.")
 
-    # Deduplicate consecutive near-identical points before OpenCASCADE wire creation
-    clean_pts: List[Tuple[float, float]] = []
-    for p in pts:
-        cand = (float(p[0]), float(p[1]))
-        if not clean_pts or math.hypot(cand[0] - clean_pts[-1][0], cand[1] - clean_pts[-1][1]) > 1e-4:
-            clean_pts.append(cand)
-    if len(clean_pts) >= 2 and math.hypot(clean_pts[0][0] - clean_pts[-1][0], clean_pts[0][1] - clean_pts[-1][1]) <= 1e-4:
-        clean_pts.pop()
+    clean_pts, is_self_intersecting = sanitize_closed_polygon(pts)
     if len(clean_pts) < 3:
-        raise ValueError(f"Profile '{prof.profile_id}' collapsed after deduplicating points.")
+        raise ValueError(f"Profile '{prof.profile_id}' collapsed after deduplicating collinear/duplicate points.")
+    if is_self_intersecting or abs(_signed_area(clean_pts)) <= 1e-3:
+        raise ValueError(
+            f"Profile '{prof.profile_id}' contains a self-intersecting or zero-area contour. "
+            f"Uncheck '{prof.profile_id}' in Step 3 Detected Profiles or upload a cleaner DXF/contour."
+        )
 
-    return cq.Workplane("XY").polyline(clean_pts).close().extrude(depth)
+    part = cq.Workplane("XY").polyline(clean_pts).close().extrude(depth)
+    if not bool(part.val().isValid()) or float(part.val().Volume()) <= 0.0:
+        part = _try_occ_shape_fix(part)
+    return part
 
 
 def _subtract_hole(solid: cq.Workplane, hole: HoleFeature2D, total_depth: float) -> Tuple[cq.Workplane, str]:

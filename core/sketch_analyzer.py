@@ -267,6 +267,7 @@ def _assign_outer_and_holes(
 
     # Sort descending by absolute area so parents precede children
     sorted_loops = sorted(raw_loops, key=lambda item: float(item["area"]), reverse=True)
+    max_loop_area = float(sorted_loops[0]["area"]) if sorted_loops else 0.0
     profiles: List[Profile2D] = []
     holes: List[HoleFeature2D] = []
     outer_polygons: List[Tuple[int, List[List[float]]]] = []
@@ -313,7 +314,7 @@ def _assign_outer_and_holes(
                     area_mm2=round(area, 4),
                     closed=True,
                     confidence=float(loop.get("confidence", 0.9)),
-                    selected_for_cad=True,
+                    selected_for_cad=bool(loop.get("selected_default", True)),
                 )
             )
             if shape_kind == "circle" and radius is not None and center is not None:
@@ -325,7 +326,7 @@ def _assign_outer_and_holes(
                         diameter_mm=round(2.0 * float(radius), 4),
                         depth_mode="through",
                         confidence=float(loop.get("confidence", 0.92)),
-                        selected_for_cad=True,
+                        selected_for_cad=bool(loop.get("selected_default", True)),
                     )
                 )
             else:
@@ -338,14 +339,18 @@ def _assign_outer_and_holes(
                         width_mm=bounds["height"],
                         depth_mode="through",
                         confidence=float(loop.get("confidence", 0.85)),
-                        selected_for_cad=True,
+                        selected_for_cad=bool(loop.get("selected_default", True)),
                     )
                 )
         else:
             poly_for_check = pts
             if not poly_for_check and center is not None and radius is not None:
                 poly_for_check = _sample_arc_points(center[0], center[1], radius, 0.0, 360.0, steps=36)[:-1]
-            outer_polygons.append((idx, poly_for_check))
+            # Auto-deselect tiny exterior text/arrow/noise islands (< 1.5% of largest contour)
+            is_minor_fragment = (idx > 0 and max_loop_area > 0 and area < 0.015 * max_loop_area and bool(loop.get("from_raster", False)))
+            outer_sel = bool(loop.get("selected_default", True)) and not is_minor_fragment
+            if outer_sel:
+                outer_polygons.append((idx, poly_for_check))
             profiles.append(
                 Profile2D(
                     profile_id=pid,
@@ -358,7 +363,7 @@ def _assign_outer_and_holes(
                     area_mm2=round(area, 4),
                     closed=True,
                     confidence=float(loop.get("confidence", 0.94)),
-                    selected_for_cad=True,
+                    selected_for_cad=outer_sel,
                 )
             )
 
@@ -427,7 +432,14 @@ def _normalize_origin(
     profiles: List[Profile2D], holes: List[HoleFeature2D]
 ) -> Tuple[List[Profile2D], List[HoleFeature2D]]:
     """Center detected XY coordinates around global bounding-box midpoint for clean 3D preview & drawings."""
-    outer_pts = [p for prof in profiles if prof.role == "outer" for p in prof.outer_points]
+    outer_pts = [
+        p
+        for prof in profiles
+        if prof.role == "outer" and prof.selected_for_cad
+        for p in prof.outer_points
+    ]
+    if not outer_pts:
+        outer_pts = [p for prof in profiles if prof.role == "outer" for p in prof.outer_points]
     if not outer_pts:
         return profiles, holes
     xs = [p[0] for p in outer_pts]
@@ -800,6 +812,9 @@ def analyze_image_bytes(
 
     # Track contours whose bounding box touches image frame margins (likely frame border)
     hier = hierarchy[0] if hierarchy is not None and len(hierarchy) > 0 else []
+    from core.sketch_cad_builder import sanitize_closed_polygon
+
+    skipped_artifacts = 0
     for idx, cnt in enumerate(contours):
         area_px = float(cv2.contourArea(cnt))
         perim_px = float(cv2.arcLength(cnt, True))
@@ -809,8 +824,13 @@ def analyze_image_bytes(
         # Skip full-canvas border rectangles touching >94% of image
         if bw >= int(0.95 * w) and bh >= int(0.95 * h):
             continue
-
+        # Skip thin hairline strokes / annotation dimension lines / glyphs
+        aspect = max(bw, bh) / float(max(1, min(bw, bh)))
         circularity = (4.0 * math.pi * area_px) / (perim_px * perim_px) if perim_px > 0 else 0.0
+        if min(bw, bh) < 5 or aspect > 22.0 or circularity < 0.025:
+            skipped_artifacts += 1
+            continue
+
         eps = 0.015 * perim_px
         approx = cv2.approxPolyDP(cnt, eps, True)
         pts_px = [[float(pt[0][0]), float(h - pt[0][1])] for pt in approx]
@@ -828,6 +848,8 @@ def analyze_image_bytes(
                     "area": math.pi * radius_px * radius_px,
                     "shape_kind": "circle",
                     "confidence": round(min(0.96, circularity), 3),
+                    "from_raster": True,
+                    "selected_default": True,
                 }
             )
             entities.append(
@@ -840,13 +862,20 @@ def analyze_image_bytes(
                 )
             )
         else:
+            clean_tup, is_self_x = sanitize_closed_polygon(pts_px)
+            if len(clean_tup) < 3:
+                skipped_artifacts += 1
+                continue
+            pts_px = [[p[0], p[1]] for p in clean_tup]
             shape_kind = _classify_polygon_shape(pts_px, circularity_hint=circularity)
             raw_loops.append(
                 {
                     "pts": pts_px,
                     "area": area_px,
                     "shape_kind": shape_kind,
-                    "confidence": 0.88 if shape_kind in ("rectangle", "l_profile") else 0.78,
+                    "confidence": 0.4 if is_self_x else (0.88 if shape_kind in ("rectangle", "l_profile", "c_profile") else 0.78),
+                    "from_raster": True,
+                    "selected_default": not is_self_x,
                 }
             )
             entities.append(
@@ -860,6 +889,11 @@ def analyze_image_bytes(
 
         color = (38, 38, 220) if parent_idx >= 0 else (235, 99, 37)  # BGR: red hole / blue outer
         cv2.drawContours(overlay, [cnt], -1, color, 2)
+
+    if skipped_artifacts > 0 and raw_loops:
+        warnings.append(
+            f"Filtered {skipped_artifacts} thin annotation strokes/noise contours so only primary closed geometry is selected."
+        )
 
     # Detect obvious open contours if no closed loop survived
     if not raw_loops:
@@ -948,7 +982,7 @@ def analyze_image_bytes(
     ov_png = bytes(ov_buf) if ov_ok else src_png
 
     missing: List[str] = []
-    if not any(p.role == "outer" and p.closed for p in profiles):
+    if not any(p.role == "outer" and p.closed and p.selected_for_cad for p in profiles):
         missing.append("closed_outer_profile")
     calib_hint = ""
     if not calibrated:
@@ -968,7 +1002,7 @@ def analyze_image_bytes(
     if extrusion_depth_mm is None or extrusion_depth_mm <= 0:
         missing.append("extrusion_depth")
 
-    valid = len(missing) == 0 and any(p.role == "outer" and p.closed for p in profiles)
+    valid = len(missing) == 0 and any(p.role == "outer" and p.closed and p.selected_for_cad for p in profiles)
 
     return StructuredGeometry2D(
         mode=mode,  # type: ignore[arg-type]
